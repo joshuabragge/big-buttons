@@ -1,0 +1,225 @@
+# Big Buttons — a 3-button Bluetooth video remote
+
+Three big arcade buttons that talk to an iPad or a computer as a plain
+**Bluetooth keyboard** — for a kid who wants to steer video speed without
+fighting a touchscreen.
+
+![the case](enclosure/images/body_iso.png)
+
+![wiring](wiring/wiring.png)
+
+| Button | Colour | Sends (default mode) | What it does |
+|---|---|---|---|
+| left | orange | `Shift`+`,` **and** `S` | slow the video down |
+| middle | green | media **Play/Pause** key | play / pause |
+| right | blue | `Shift`+`.` **and** `D` | speed the video up |
+
+One remote, two "languages", sent together on every press:
+
+- **YouTube's own desktop shortcut** (`Shift`+`.` / `Shift`+`,`) - works on any
+  computer, in any browser, with no setup.
+- **The Accelerate for Safari shortcuts** (`D` / `S`) - the only thing that
+  works on the iPad, since the iPad YouTube app and mobile web player ignore
+  speed keystrokes.
+
+Play/pause is the standard **media key**, which works in all three places
+(computer YouTube, Safari + Accelerate, and the YouTube iPad app).
+
+Hold a speed button down and it repeats slowly, so the speed ramps.
+Hold the middle button down for ~1.2 s and playback jumps back to **1×**.
+
+Everything is in this folder:
+
+```
+README.md                        this guide
+firmware/code.py                 CircuitPython firmware for the XIAO
+firmware/test_button_logic.py    laptop-side test for the button logic (no hardware)
+wiring/wiring.png                wiring diagram  (drawing: wiring/make_wiring.py)
+enclosure/xiao_button_box.scad   parametric OpenSCAD source for the case
+enclosure/stl/                   ready-to-slice STLs
+enclosure/images/                renders of the case
+```
+
+Licence: MIT (see `LICENSE`). Built for one kid; copy it, change it, print it.
+
+---
+
+## 1. Parts
+
+| Qty | Part | Notes |
+|---|---|---|
+| 1 | **Seeed XIAO nRF52840** (Sense version also fine) | ~ $12. Tiny BLE board, USB-C, built-in LiPo charger, has BAT pads. |
+| 3 | **60 mm arcade buttons** with microswitch | The big chunky ones. Get a *normally open* microswitch (3 tabs: COM, NO, NC). Sanwa OBSF-60 style or the cheap clones both work. |
+| 1 | **3.7 V LiPo, 500–1000 mAh**, with protection circuit | Needs to be ≤ ~55 × 30 × 6 mm to sit in the bay. JST plug is handy; otherwise solder to the board's BAT pads. |
+| 1 | **Slide switch** (e.g. SS-12D00G3) | Real on/off switch — the XIAO has no power button. |
+| 4 | **M3 × 12 screws** | Self-tap into the printed bosses. |
+| – | 24 AWG wire, double-sided tape, 4 stick-on rubber feet | Feet optional. |
+
+You also need: soldering iron, small screwdriver, USB-C data cable, a computer
+to flash the board, and a 3D printer.
+
+> The buttons come with LEDs and a resistor. You can ignore the LED and wire the
+> switch only — that's what the diagram does. (If you want them lit, wire the
+> LED + resistor from 3V3 through a switch to GND, but it isn't needed.)
+
+## 2. Print the case
+
+Files in `enclosure/stl/`:
+
+- `body_60mm_buttons.stl` — the wedge shell, **already flipped** so the button
+  panel sits on the print bed (printed upside down).
+- `base_plate.stl` — flat lid that screws on.
+- `body_45mm_buttons.stl` — same shell for smaller 45 mm buttons (no engraved icons).
+
+Suggested settings: 0.2 mm layers, 3 perimeters, 15 % infill, PLA or PETG,
+**supports: yes, "touching build plate" only**. While printing the upside-down
+body one thin support column will grow up to the little board shelf inside the
+case — that is expected; snap it out afterwards. Everything else (holes,
+bosses) is designed to print without support.
+
+Case size is **216 × 130 × 54 mm**. Button centres are 72 mm apart, 58 mm from
+the front edge; holes are Ø 56 mm. Expect roughly 100–200 g of filament and
+most of an afternoon on a typical printer.
+
+**Before printing:** measure your buttons' barrel and the depth of the switch
+below the panel.
+
+- Barrel fits a 55–57 mm hole → default is fine.
+- Deeper than ~48 mm below the panel → raise `Hf`/`Hb` (they are the box height).
+- Different button size → re-render from the source, e.g. for 45 mm buttons:
+  `openscad -D part='"body_print"' -D button_hole=43 -D button_pitch=52 -o body.stl enclosure/xiao_button_box.scad`
+
+## 3. Wire it
+
+Open `wiring/wiring.png`. The whole thing is:
+
+```
+button COM  ──►  XIAO GND        (all three buttons share this)
+button NO   ──►  D0 / D1 / D2    (left = D0, middle = D1, right = D2)
+battery −   ──►  BAT−
+battery +   ──►  slide switch ──►  BAT+
+```
+
+No resistors. The XIAO's internal pull-ups hold the pins high; a press pulls
+them low.
+
+A few practical notes:
+
+- **BAT+/BAT−** are the solder pads on the underside of the board near the
+  USB-C end (or use the 2-pin battery socket if your board has one and your
+  battery matches). If your battery has a JST plug, get a matching one: **do not
+  solder directly to a LiPo's tabs** — use the leads it came with.
+- **COM vs NO:** with the switch at rest, COM and NO are *not* connected. COM is
+  the middle-ish tab on most microswitches; the third tab (NC) stays empty.
+- **Test before closing:** plug the board into USB-C, flash the firmware (step 4),
+  pair with the iPad and press each button while the plate is still off. Fixing
+  a swapped wire *after* the plate is screwed on is annoying.
+
+## 4. Flash the firmware
+
+1. **CircuitPython**: go to <https://circuitpython.org/board/Seeed_XIAO_nRF52840_Sense/>
+   and download the `.uf2`. Hold the XIAO's reset button, double-tap it — a drive
+   called `XIAO-SENSE` appears. Drag the `.uf2` onto it. The board reboots as a
+   drive called `CIRCUITPY`.
+2. **Libraries** — on a computer with the board plugged in:
+   ```
+   pip install circup
+   circup install adafruit_ble adafruit_hid
+   ```
+   (or download the CircuitPython library bundle and copy `adafruit_ble` and
+   `adafruit_hid` plus their dependencies into `CIRCUITPY/lib/`).
+3. Copy `firmware/code.py` to the root of the `CIRCUITPY` drive. It restarts
+   straight away and starts blinking the blue LED slowly: it is advertising as
+   **BigButtons**.
+
+### The three modes
+
+Because sending both languages is slightly wasteful on a machine where both
+are live, the remote has three modes for the speed buttons:
+
+| Mode | Blinks | Speed buttons send | Use it on |
+|---|---|---|---|
+| 0 `both` (default) | 1 | `Shift`+`.` then `D` | iPad (Accelerate) **or** any computer |
+| 1 `youtube` | 2 | `Shift`+`.` only | computers only (e.g. a Mac that also has Accelerate installed) |
+| 2 `accelerate` | 3 | `D` only | iPad only |
+
+**To change mode:** hold the **left and right buttons together for about 2
+seconds**. The blue LED blinks the new mode number (1, 2 or 3 blinks) and the
+choice is remembered across power cycles. It also blinks the mode number each
+time it connects, so you can tell what state it's in.
+
+Notes:
+- In `both` mode the iPad is fine (the `Shift`+`.` is simply ignored there) and a
+  computer is fine (nobody listens for a bare `D`). The one case to avoid is a
+  device where *both* are active at once (Safari on a Mac with Accelerate
+  installed) - there each press would move the speed twice.
+- Tapping left+right to change mode also fires one "slower" and one "faster"
+  press, which cancel out, so the video speed doesn't move.
+- **Back to 1×** (hold the middle button ~1.2 s) follows the same mode logic:
+  * Accelerate → sends its reset key `R`;
+  * YouTube (web) → there is no "set to 1×" shortcut, so it sends `Shift`+`,`
+    8 times (which walks any speed down to the slowest, 0.25×) and then
+    `Shift`+`.` 3 times (0.5 → 0.75 → 1). That always lands on exactly 1×.
+  Because the middle button's short press is play/pause, doing the long press
+  also toggles play/pause once — if the video was playing it will be paused
+  when the speed resets. Press once more to resume.
+- Prefer the space bar to the media key for play/pause? Set
+  `PAUSE_USES_SPACE = True` at the top of `code.py`.
+- Want to change the letters themselves? Edit `KEY_D` / `KEY_S` / `SHIFT_PERIOD`
+  / `SHIFT_COMMA` at the top of `code.py` - and, for Accelerate, change the
+  matching shortcuts in the extension's settings.
+- The "back to 1×" recipes live in the `RESET` table at the top of `code.py`
+  (`R_STEP`, `WALK_TO_1X`). If a player ever changes its speed ladder, adjust
+  the number of steps there.
+
+## 5. Pair with the iPad and set up Accelerate
+
+1. iPad **Settings ▸ Bluetooth** → tap **BigButtons**. The blue LED stops
+   blinking once connected, blinks the mode number 1–3 (a mode reminder), and
+   then flashes on every press.
+2. Install **Accelerate for Safari**. In its settings set **Speed up = `D`** and
+   **Slow down = `S`** — those are the defaults, so it may need nothing.
+3. iPad **Settings ▸ Safari ▸ Extensions** → turn Accelerate on and **allow** it
+   for *youtube.com*.
+4. Watch YouTube **in Safari** (not the app), tap the speed button — done.
+
+If a different key layout suits you better, change the keys in *both* places
+(code.py and Accelerate's settings) — any letter works, but avoid letters you
+type a lot, in case the extension is off and you're in a search box.
+
+On a computer there is nothing to set up: open YouTube in a browser and the
+buttons work out of the box.
+
+## 6. Assemble
+
+1. Push the three buttons in from the **front**; the snap ring / screw collar
+   goes on from behind the panel.
+2. Screw or glue the XIAO into the rear bay: it lies flat on the little shelf,
+   USB-C end against the back wall, lined up with the USB-C window. A dab of
+   hot glue or a strip of foam tape holds it.
+3. Stick the LiPo to the floor of the bay with double-sided tape (near the
+   left/rear, clear of the button barrels). Wire the switch.
+4. Fit the base plate and four M3 screws. Put the rubber feet on.
+5. Charge through the USB-C window: the XIAO's charge LED glows red while
+   charging. It charges at about 50 mA, so a 500 mAh cell takes several hours —
+   fine overnight.
+
+Battery life: connected over BLE the board draws roughly 1–3 mA, so 500 mAh is
+good for about a week or two of being left on — use the slide switch when it's
+not in use and it lasts a lot longer.
+
+## 7. If something doesn't work
+
+| Symptom | Likely fix |
+|---|---|
+| iPad never lists **BigButtons** | Board not advertising — check the blue LED is blinking slowly. If it's dark, re-copy `code.py`; press reset. Make sure `adafruit_ble` and `adafruit_hid` are in `CIRCUITPY/lib/`. |
+| Button does nothing, others work | Check that button's NO→pin wire and the shared GND. Test with the plate off: short the pin to GND with tweezers — it should send the key. |
+| Button sends wrong key | Wires swapped: left→D0, middle→D1, right→D2, and keys in `code.py` must match Accelerate. |
+| Plays/pauses fine, but speed doesn't change | You're in the YouTube app or the extension isn't active: watch in Safari, and check Settings ▸ Safari ▸ Extensions ▸ Accelerate is on + allowed for youtube.com. |
+| Speed jumps two steps per press | The device is in `both` mode on a machine where YouTube's shortcut *and* an extension both react. Hold left+right for 2 s to pick `youtube` or `accelerate` (see the mode table). |
+| Speed changes on the computer but not on the iPad | Mode is set to `youtube`. Hold left+right for 2 s to get `both` or `accelerate`. |
+| Play/pause does nothing on the computer | Some players want the space bar instead of the media key: set `PAUSE_USES_SPACE = True` in `code.py`. |
+| After "back to 1×" the video is paused | Expected: the long press starts with a normal press, which is play/pause. Tap once to resume. |
+| After editing `code.py`, want to check it still behaves | `python3 firmware/test_button_logic.py` on any computer — no board needed. |
+| Connects, then drops | Let the battery charge; or press the board's reset once and re-pair. |
+| Disconnects and won't come back | Toggle Bluetooth off/on on the iPad, or forget the device and re-pair. |
