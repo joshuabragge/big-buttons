@@ -48,7 +48,8 @@ nothing to get wrong.
 
 | Where | Price | Notes |
 |---|---|---|
-| [Amazon.ca — 60 mm arcade buttons, 5-pack mixed colours](https://www.amazon.ca/s?k=60mm+arcade+button+microswitch) | $20–30 | E.g. the EG STARTS or uxcell 5-packs (~$26–31) or a 5-pack for ~$20. Pick three colours — orange (slow), green (pause), blue (fast) matches the icons and diagram. You'll have two spares. |
+| **Chosen:** [uxcell 60 mm LED arcade buttons, 5 colours, 5-pack (B07XYV5NNP)](https://www.amazon.ca/uxcell-Button-Illuminated-Switch-Arcade/dp/B07XYV5NNP) | $26.89 | 60 mm bezel, 1NO microswitch each, 12 V LED (unused), colours red/green/white/yellow/blue — one each. Suggested code: yellow = slower, green = pause, blue = faster. **Its listing says "mounting hole 23.5 mm" — that is wrong** (copied from a smaller switch). Measure the barrel and depth when it arrives; see *Check before you print*. |
+| Other options | $20–30 | [Amazon.ca search](https://www.amazon.ca/s?k=60mm+arcade+button+microswitch): EG STARTS 5-pack ($28.98), other uxcell colour packs. |
 | [DigiKey.ca — Adafruit "Large Arcade Button" 60 mm](https://digikey.ca/product-detail/en/adafruit-industries-llc/1193/1528-2415-ND/6817198) | ~$8.50 ea | Adafruit 1190 red / 1191 yellow / 1193 green / 1194 blue. Nicer quality, microswitch included, 37 mm below the panel. |
 
 Either is a normally-open microswitch (3 tabs: COM, NO, NC); the LED that comes
@@ -75,8 +76,12 @@ with the button stays unused.
 
 ## Check before you print
 
-- Button **hole diameter** — 60 mm buttons want a 55–57 mm hole (the STL is 56).
-- Button **depth below the panel** — the case has 48 mm of room. The Adafruit and
-  typical 60 mm buttons need 35–40 mm, so fine. Deeper buttons (some big LED
-  ones) → raise `Hf`/`Hb` in `enclosure/xiao_button_box.scad` and re-export.
+- **Barrel diameter** — the hole in the model is Ø56. Smaller barrel (50–55) still
+  mounts (the bezel hides the gap, the nut clamps); bigger than 56 → re-export
+  with `-D button_hole=58` or whatever you measure.
+- **Depth below the panel** — the case has **46 mm** of clear room. Most 60 mm
+  buttons need 30–40 mm. Deeper → raise `Hf`/`Hb` in
+  `enclosure/xiao_button_box.scad` and re-export.
+- **Bezel diameter** — 72 mm centres leave 6–10 mm between bezels; fine for 60–66 mm bezels.
 - Battery **size** — up to about 50 × 35 × 9 mm sits comfortably in the rear bay.
+- Clip all three microswitches on the **same side** of their barrels so neighbours can't collide.

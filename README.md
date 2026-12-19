@@ -31,6 +31,7 @@ Hold the middle button down for ~1.2 s and playback jumps back to **1×**.
 Everything is in this folder:
 
 ```
+CHECKLIST.md                     step-by-step for when the parts arrive
 README.md                        this guide
 firmware/code.py                 CircuitPython firmware for the XIAO
 firmware/test_button_logic.py    laptop-side test for the button logic (no hardware)
@@ -61,7 +62,8 @@ You also need: soldering iron, small screwdriver, USB-C data cable, a computer
 to flash the board, and a 3D printer.
 
 **Buying in Canada?** `shopping-canada.md` has links, prices and stock for each
-part (RobotShop.ca, Amazon.ca, DigiKey.ca).
+part (RobotShop.ca, Amazon.ca, DigiKey.ca), and `CHECKLIST.md` walks through
+unboxing → printing → flashing → assembling.
 
 > The buttons come with LEDs and a resistor. You can ignore the LED and wire the
 > switch only — that's what the diagram does. (If you want them lit, wire the
