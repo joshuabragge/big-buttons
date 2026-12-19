@@ -37,7 +37,7 @@ firmware/test_button_logic.py    laptop-side test for the button logic (no hardw
 shopping-canada.md               where to buy the parts in Canada
 wiring/wiring.png                wiring diagram  (drawing: wiring/make_wiring.py)
 enclosure/xiao_button_box.scad   parametric OpenSCAD source for the case
-enclosure/stl/                   ready-to-slice STLs
+enclosure/stl/                   ready-to-slice STLs (body, base plate, optional TPU bumper)
 enclosure/images/                renders of the case
 ```
 
@@ -53,8 +53,9 @@ Licence: MIT (see `LICENSE`). Built for one kid; copy it, change it, print it.
 | 3 | **60 mm arcade buttons** with microswitch | The big chunky ones. Get a *normally open* microswitch (3 tabs: COM, NO, NC). Sanwa OBSF-60 style or the cheap clones both work. |
 | 1 | **3.7 V LiPo, 500–1000 mAh**, with protection circuit | Up to about 50 × 35 × 9 mm sits comfortably in the bay. Must be a single cell (3.7 V nominal) with its own protection PCB. **No charger needed** — the XIAO charges it. The board has a 2-pin **1.25 mm** battery socket and BAT+/− solder pads; most hobby LiPos come with the bigger JST-PH 2.0 plug, so the easy path is to snip the plug off and solder the leads to BAT+/−. |
 | 1 | **Slide switch** (e.g. SS-12D00G3) | Real on/off switch — the XIAO has no power button. |
-| 4 | **M3 × 12 screws** | Self-tap into the printed bosses. |
-| – | 24 AWG wire, double-sided tape, 4 stick-on rubber feet | Feet optional. |
+| 8 | **M3 × 12 screws** | Self-tap into the printed bosses (4 corners + 4 between the buttons). |
+| – | 24 AWG wire, double-sided tape, hot glue | |
+| – | **TPU filament** (optional) for the stretch-on bumper | Any 95A TPU; a 10 m sample is plenty. PETG or PLA for the rest. |
 
 You also need: soldering iron, small screwdriver, USB-C data cable, a computer
 to flash the board, and a 3D printer.
@@ -70,16 +71,24 @@ part (RobotShop.ca, Amazon.ca, DigiKey.ca).
 
 Files in `enclosure/stl/`:
 
-- `body_60mm_buttons.stl` — the wedge shell, **already flipped** so the button
-  panel sits on the print bed (printed upside down).
-- `base_plate.stl` — flat lid that screws on.
+- `body_60mm_buttons.stl` — the shell, **already flipped** so the button panel
+  sits on the print bed (printed upside down). 4 mm walls, 4 mm panel, two
+  stiffening ribs under the panel, 8 screw bosses, a slot for the on/off switch
+  in the left wall.
+- `base_plate.stl` — flat lid, 4 mm, screws on with 8 screws. Sits in a rabbet,
+  so the seam is hidden and the edge is supported all the way round.
+- `bumper_tpu.stl` — optional stretch-on boot in TPU: wraps 14 mm up all four
+  sides, has a lip that hooks under the plate (it doubles as feet), and is
+  notched for the USB-C window and the switch.
 - `body_45mm_buttons.stl` — same shell for smaller 45 mm buttons (no engraved icons).
 
-Suggested settings: 0.2 mm layers, 3 perimeters, 15 % infill, PLA or PETG,
+Suggested settings: 0.2 mm layers, **4 perimeters, 25 % gyroid infill, PETG**
+(PLA works but is more brittle; PLA+ is a good middle ground),
 **supports: yes, "touching build plate" only**. While printing the upside-down
 body one thin support column will grow up to the little board shelf inside the
 case — that is expected; snap it out afterwards. Everything else (holes,
-bosses) is designed to print without support.
+bosses, ribs) is designed to print without support. Print the bumper
+separately, in TPU, with no supports.
 
 Case size is **216 × 130 × 54 mm**. Button centres are 72 mm apart, 58 mm from
 the front edge; holes are Ø 56 mm. Expect roughly 100–200 g of filament and
@@ -115,6 +124,11 @@ A few practical notes:
   solder directly to a LiPo's tabs** — use the leads it came with.
 - **COM vs NO:** with the switch at rest, COM and NO are *not* connected. COM is
   the middle-ish tab on most microswitches; the third tab (NC) stays empty.
+- **The switch slot** is the 11 × 4.5 mm window in the left wall near the rear
+  (the bumper has a matching notch). Poke the actuator through from inside and
+  fix the body with a drop of hot glue.
+- **Orientation:** clip all three microswitches on the same side of their
+  barrels (towards the back) so neighbouring switches can't collide.
 - **Test before closing:** plug the board into USB-C, flash the firmware (step 4),
   pair with the iPad and press each button while the plate is still off. Fixing
   a swapped wire *after* the plate is screwed on is annoying.
@@ -212,7 +226,8 @@ buttons work out of the box.
    hot glue or a strip of foam tape holds it.
 3. Stick the LiPo to the floor of the bay with double-sided tape (near the
    left/rear, clear of the button barrels). Wire the switch.
-4. Fit the base plate and four M3 screws. Put the rubber feet on.
+4. Fit the base plate and the 8 M3 screws (in the corners and between the
+   buttons). Put the bumper on, and rubber feet if you want them.
 5. That's it — no charger to buy. See "Charging" below.
 
 ### Charging
@@ -240,7 +255,51 @@ Battery life: connected over BLE the board draws roughly 1–3 mA, so 500 mAh is
 good for about a week or two of being left on — use the slide switch when it's
 not in use and it lasts a lot longer.
 
-## 7. If something doesn't work
+## 7. Making it survive drops
+
+The default model is now the sturdy one, but a few minutes at assembly time
+matter more than the print.
+
+**In the design already**
+
+- 4 mm walls, 4 mm panel and a 4 mm base plate, with 14 mm radius corners.
+- Base plate sits in a **rabbet** (a rebated lip) and is held by **8 screws**,
+  not 4 — the seam can't shear open and the panel is pinned down between the
+  buttons where it would otherwise flex.
+- Two **stiffening ribs** under the panel turn it into a box beam.
+- The optional **TPU bumper** (`bumper_tpu.stl`) is the single biggest win: it
+  absorbs the corner-first impacts that kill printed cases, and its lip stops
+  the case resting on the screw heads.
+
+**At assembly**
+
+1. **Print the body in PETG** if you can. PLA cracks at the corners; PETG
+   bends. 4 perimeters + 25 % infill is the sweet spot.
+2. **Glue the buttons in.** The retaining ring/nut on each arcade button is
+   what stops it being punched through the panel. Run a thin bead of hot glue
+   or E6000 where the ring meets the barrel, from the inside. Drop a small
+   ring of glue on the barrel threads before you screw them on.
+3. **Glue the slide switch** into its slot the same way.
+4. **Battery:** stick it down with foam tape *and* run a strip of tape or a
+   velcro strap over it. It is the heaviest thing in the box; when it breaks
+   loose it takes the wires with it.
+5. **Tape the XIAO** down on its shelf, and leave a small service loop in every
+   wire — GND, the three button wires, and the two battery leads. Nothing
+   should be taut, and nothing should run across the rim where the plate clamps.
+6. **Tighten the 8 screws evenly** (finger-tight plus a quarter turn). Don't
+   overtighten into PLA; if you plan to open it more than a few times, fit
+   brass heat-set inserts instead of self-tappers.
+7. **Bumper on**, USB-C plug still fits through its notch. Feet are optional —
+   the bumper lip already lifts the case off the table.
+8. Fill the spare corner behind the battery with a folded tissue or a bit of
+   EVA foam so there is nothing loose to rattle.
+
+**Sanity check.** Drop it (over a rug) from waist height on a corner, then
+shake it: no rattle, no intermittent button, no crack at a screw boss. If the
+panel at the buttons feels springy under a firm press, the ribs/screws are
+doing their job; if a button can spin freely, its ring needs glue.
+
+## 8. If something doesn't work
 
 | Symptom | Likely fix |
 |---|---|
@@ -256,7 +315,7 @@ not in use and it lasts a lot longer.
 | Connects, then drops | Let the battery charge; or press the board's reset once and re-pair. |
 | Disconnects and won't come back | Toggle Bluetooth off/on on the iPad, or forget the device and re-pair. |
 
-## 8. FAQ
+## 9. FAQ
 
 **I already have an Arduino (Uno / Nano / Mini 05 / Leonardo …) — can I use that instead?**
 Not for this. Those are ATmega boards with **no Bluetooth radio**, so they cannot

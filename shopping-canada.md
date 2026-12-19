@@ -59,10 +59,11 @@ with the button stays unused.
 | Part | Where | Price | Notes |
 |---|---|---|---|
 | Slide switch (SPDT, on-on) | DigiKey.ca [E-Switch EG1218](https://www.digikey.ca/en/products/detail/e-switch/EG1218/101726) ~$1.50, or Amazon.ca "SS-12D00G3" 20-pack ~$9 | | Any SPDT slide switch works. One in series with the battery + lead. |
-| 4 × M3 × 12 screws | Amazon.ca or any hardware store | ~$8 / small pack | Pan head or countersunk; they self-tap into the printed bosses. |
+| 8 × M3 × 12 screws | Amazon.ca or any hardware store | ~$8 / pack of 20 | Pan head; they self-tap into the printed bosses. |
 | 24 AWG wire | Amazon.ca silicone hookup wire set | ~$10 | 22–26 AWG is all fine. Old breadboard jumper wires also work. |
 | Stick-on rubber feet | Amazon.ca / dollar store | ~$3 | Optional; stops it skating on a lap tray. |
 | Double-sided foam tape | already have | | Holds the battery and the board. |
+| TPU filament (optional) | PiShop.ca / Amazon.ca / your printer shop | ~$5–10 sample | For the stretch-on bumper (`bumper_tpu.stl`); 95A TPU, ~10 m is plenty. |
 
 ## Rough total
 

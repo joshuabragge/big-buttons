@@ -1,8 +1,9 @@
 // ---------------------------------------------------------------------------
 //  Big Buttons - 3-button Bluetooth video remote
-//  Enclosure: wedge body (open bottom) + screw-on base plate
-//  PRINT: use part="body_print" (body upside down, button panel on the bed) and
-//  part="plate" (flat). Print with supports touching the bed only - a small
+//  Enclosure: wedge body (open bottom) + screw-on base plate + optional
+//  stretch-on bumper (print the bumper in TPU / flexible filament)
+//  PRINT: use part="body_print" (body upside down, button panel on the bed),
+//  part="plate" (flat) and, optionally, part="bumper" (TPU, stands on its lip). Print with supports touching the bed only - a small
 //  support column grows to the board shelf inside; that is normal and pulls out.
 //  A flat top (Hf = Hb) prints with almost no support at all. If you slope the
 //  top (Hb > Hf) the panel is no longer flat on the bed, so print the body
@@ -22,10 +23,12 @@ button_hole  = 56;    // cut-out diameter for your buttons (60mm arcade btn ~ 55
 button_pitch = 72;    // centre-to-centre spacing of the 3 buttons
 button_y     = 58;    // button centres, distance from the front edge
 
-/* [Shell] */
-wall         = 3;     // wall thickness
-panel        = 3;     // thickness of the top panel
-plate_t      = 3;     // base plate thickness
+/* [Shell - defaults are the rugged ones] */
+wall         = 4;     // wall thickness
+panel        = 4;     // thickness of the top panel
+plate_t      = 4;     // base plate thickness
+ribs         = true;  // two stiffening ribs under the panel (drop resistance)
+rib_h        = 14;    // how far the ribs hang down
 
 /* [Electronics bay - XIAO nRF52840 on the rear shelf] */
 // shelf + lip hold the board; USB-C port lines up with the window in the back wall
@@ -41,7 +44,7 @@ shelf_z      = 5.0;   // top surface of the shelf (board sits here)
 icons        = true;  // engrave  >>  <<  >|  icons on the panel in front of each button
 
 /* [What to output] */
-part         = "both"; // "body" | "plate" | "both" | "body_print" | "section" | "slice"
+part         = "both"; // "body" | "plate" | "bumper" | "both" | "body_print" | "section" | "slice"
 cut_x        = 180;    // x of the cut plane for part="section"
 slice_z      = 53.5;   // z of the horizontal slice for part="slice" (uses body only)
 
@@ -54,6 +57,19 @@ ct = panel / cos(a);                      // panel thickness measured vertically
 function ztop(y)  = Hf + s * y;           // outer top surface at depth y
 function zceil(y) = Hf + s * y - ct;      // underside of the top panel at depth y
 bx = (board_x0 + board_x1) / 2;           // board centre X
+
+// base-plate screws: 4 corners + 4 more between the buttons (drop resistance)
+screw_xy = [
+    [12, 12], [W - 12, 12], [12, D - 12], [W - 12, D - 12],
+    [W / 2 - button_pitch / 2, 12], [W / 2 + button_pitch / 2, 12],
+    [W / 2 - button_pitch / 2, D - 12], [W / 2 + button_pitch / 2, D - 12],
+];
+
+/* [Bumper - print in TPU / flexible filament, optional] */
+bumper_t     = 3.5;   // bumper wall thickness
+bumper_h     = 14;    // how far up the sides it wraps
+bumper_lip   = 2.5;   // bottom lip that hooks under the base plate
+bumper_clr   = 0.3;   // clearance over the case
 
 // ----------------------------- helpers -------------------------------------
 // extrude a side-view profile (a = depth Y, b = height Z) along X by `width`
@@ -105,19 +121,27 @@ module body() {
                     xprism([[0, 0], [D, 0], [D, Hb], [0, Hf]], W);
                     linear_extrude(height = Hb + 5) rrect(W, D, corner_r);
                 }
-                // cavity
-                xprism([[wall, -2], [D - wall, -2],
-                        [D - wall, zceil(D - wall)], [wall, zceil(wall)]], W);
+                // cavity (inset wall on all four sides)
+                translate([wall, 0, 0])
+                    xprism([[wall, -2], [D - wall, -2],
+                            [D - wall, zceil(D - wall)], [wall, zceil(wall)]],
+                           W - 2 * wall);
                 // rabbet in the bottom edge that the base plate sits into
                 translate([wall, wall, -1])
                     linear_extrude(height = plate_t + 1)
                         rrect(W - 2 * wall, D - 2 * wall, corner_r - wall);
             }
 
-            // ---- corner bosses for the base plate screws ----
-            for (p = [[12, 12], [W - 12, 12], [12, D - 12], [W - 12, D - 12]])
+            // ---- bosses for the base plate screws ----
+            for (p = screw_xy)
                 translate([p[0], p[1], plate_t])
                     cylinder(h = zceil(p[1]) - plate_t + 2, d = 10.5);
+
+            // ---- stiffening ribs under the panel (front and back) ----
+            if (ribs)
+                for (ry = [12, D - 12])
+                    translate([wall, ry - 2, zceil(ry) - rib_h])
+                        cube([W - 2 * wall, 4, rib_h + 1]);
 
             // ---- shelf + lip that locate the XIAO board ----
             // board front edge sits against the lip, USB-C end against the back wall
@@ -147,8 +171,12 @@ module body() {
         translate([bx - 10, D - 2.2, usbc_z - 6])
             cube([20, 3.6, 12]);                            // counterbore from outside
 
+        // ---- on/off slide switch slot in the left wall ----
+        // (11 x 4.5 mm; a SS-12D00G3 or similar mini slide switch glues in)
+        translate([-1, D - 34, 18]) cube([wall + 2, 11, 4.5]);
+
         // ---- pilot holes for the plate screws (cut AFTER the bosses) ----
-        for (p = [[12, 12], [W - 12, 12], [12, D - 12], [W - 12, D - 12]])
+        for (p = screw_xy)
             translate([p[0], p[1], 0]) cylinder(h = 16, d = 2.6);
     }
 }
@@ -159,9 +187,35 @@ module plate() {
     difference() {
         linear_extrude(height = plate_t)
             rrect(W - 2 * wall - 0.6, D - 2 * wall - 0.6, corner_r - wall - 0.3);
-        for (p = [[12, 12], [W - 12, 12], [12, D - 12], [W - 12, D - 12]])
+        for (p = screw_xy)
             translate([p[0] - wall - 0.3, p[1] - wall - 0.3, -1])
                 cylinder(h = plate_t + 2, d = 3.4);
+    }
+}
+
+// ----------------------------- bumper --------------------------------------
+// Stretch-on rubber-ish boot: print in TPU (or 95A+ flexible filament).
+//  * wraps 14 mm up all four sides and absorbs the corner hits
+//  * has a 2.5 mm lip that hooks under the base plate, so it also acts as feet
+//  * notched for the USB-C window and the slide switch
+module bumper() {
+    hub = bumper_t + bumper_clr;
+    difference() {
+        translate([-hub, -hub, 0])
+            linear_extrude(height = bumper_h)
+                rrect(W + 2 * hub, D + 2 * hub, corner_r + hub);
+        // cavity the case drops into
+        translate([-bumper_clr, -bumper_clr, bumper_lip])
+            linear_extrude(height = bumper_h + 2)
+                rrect(W + 2 * bumper_clr, D + 2 * bumper_clr, corner_r + bumper_clr);
+        // lip that tucks under the base plate
+        translate([1.5, 1.5, -1])
+            linear_extrude(height = bumper_lip + 1)
+                rrect(W - 3, D - 3, corner_r - 1.5);
+        // USB-C window notch (back wall)
+        translate([bx - 13, D - 1, -1]) cube([26, hub + 8, bumper_h + 2]);
+        // slide switch notch (left wall)
+        translate([-6, D - 34 - 2, -1]) cube([hub + 8, 15, bumper_h + 2]);
     }
 }
 
@@ -178,6 +232,7 @@ module cutaway() {                       // half-section for inspection / diagra
 show = part;
 if (show == "body")  body();
 if (show == "plate") plate();
+if (show == "bumper") bumper();
 if (show == "both")  assembly();
 if (show == "body_print")                   // body flipped: button panel on the bed
     translate([0, D, Hb]) rotate([180, 0, 0]) body();
