@@ -255,3 +255,30 @@ not in use and it lasts a lot longer.
 | After editing `code.py`, want to check it still behaves | `python3 firmware/test_button_logic.py` on any computer — no board needed. |
 | Connects, then drops | Let the battery charge; or press the board's reset once and re-pair. |
 | Disconnects and won't come back | Toggle Bluetooth off/on on the iPad, or forget the device and re-pair. |
+
+## 8. FAQ
+
+**I already have an Arduino (Uno / Nano / Mini 05 / Leonardo …) — can I use that instead?**
+Not for this. Those are ATmega boards with **no Bluetooth radio**, so they cannot
+be a Bluetooth keyboard, whatever is wired to their pins. (A *Leonardo/Micro* can
+act as a USB keyboard when plugged in by cable, but there's no cable here.)
+The boards that can do it are the Bluetooth-LE ones built on the Nordic
+nRF52840 — the XIAO nRF52840 this project uses, or an **Arduino Nano 33 BLE**.
+If your board says "Nano 33 BLE" rather than "Mini 05" or "Nano", it *will* work
+in principle: use the ArduinoBLE library's HID keyboard example, but note it's
+45 mm long (the shelf is 24 mm), has no LiPo charger, and runs on 3.3 V only —
+the $14 XIAO is simpler in every way.
+
+**Do I need a USB-serial adapter (FTDI Basic, CH340, etc.) to flash the XIAO?**
+No. The FTDI Basic is what you'd use to program an **Arduino Mini 05** (it has
+no USB socket). The XIAO has USB-C and its own USB bootloader, so it's just a
+drag-and-drop drive — see §4. Nothing else to buy, and the FTDI stays in the
+drawer (it isn't a keyboard gadget; it can't make the Mini into a Bluetooth
+device either).
+
+**Can I use a different board?**
+Anything with Bluetooth LE that can act as an HID keyboard: other nRF52840
+boards (Adafruit Feather nRF52840, Raspberry Pi Pico W / Pico 2 W with
+CircuitPython). ESP32 boards can work too but iOS support for their HID examples
+is flakier. The firmware in `firmware/code.py` only uses `board.D0/D1/D2`, so
+it ports by changing those three lines.
