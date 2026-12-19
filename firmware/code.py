@@ -86,6 +86,8 @@ RESET_GAP = 0.06         # slightly slower between the reset steps
 
 PAUSE_USES_SPACE = False  # False = media Play/Pause key (works everywhere)
 
+FAST_CHARGE = True        # ask the board for 100 mA charging instead of 50 mA
+
 # ----------------------------- feel -----------------------------------------
 DEBOUNCE = 0.04      # seconds a button must be stable before it counts
 HOLD_DELAY = 0.45    # how long to hold a speed button before it starts repeating
@@ -123,6 +125,23 @@ def blink(n, on_time=0.09, gap=0.17):
         time.sleep(on_time)
         led(False)
         time.sleep(gap)
+
+
+# ----------------------------- charging -------------------------------------
+# Nothing to wire: the XIAO charges the LiPo itself whenever USB-C is plugged
+# in (built-in charger, no external charger needed). It charges at 50 mA out of
+# the box; pulling pin P0.13 LOW asks for 100 mA, which halves the time. If this
+# CircuitPython build doesn't expose that pin, nothing happens and it stays at
+# 50 mA. NOTE: the on/off switch sits in series with the battery, so charging
+# only happens while the switch is ON.
+if FAST_CHARGE:
+    try:
+        import microcontroller
+
+        _chg = digitalio.DigitalInOut(microcontroller.pin.P0_13)
+        _chg.switch_to_output(value=False)          # LOW = 100 mA
+    except Exception:
+        pass
 
 
 # ----------------------------- saved mode -----------------------------------

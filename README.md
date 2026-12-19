@@ -51,7 +51,7 @@ Licence: MIT (see `LICENSE`). Built for one kid; copy it, change it, print it.
 |---|---|---|
 | 1 | **Seeed XIAO nRF52840** (Sense version also fine) | Tiny BLE board, USB-C, built-in LiPo charger, BAT pads. ~$14–16 in Canada. |
 | 3 | **60 mm arcade buttons** with microswitch | The big chunky ones. Get a *normally open* microswitch (3 tabs: COM, NO, NC). Sanwa OBSF-60 style or the cheap clones both work. |
-| 1 | **3.7 V LiPo, 500–1000 mAh**, with protection circuit | Up to about 50 × 35 × 9 mm sits comfortably in the bay. The board has a 2-pin **1.25 mm** battery socket and BAT+/− solder pads; most hobby LiPos come with the bigger JST-PH 2.0 plug, so the easy path is to snip the plug off and solder the leads to BAT+/−. |
+| 1 | **3.7 V LiPo, 500–1000 mAh**, with protection circuit | Up to about 50 × 35 × 9 mm sits comfortably in the bay. Must be a single cell (3.7 V nominal) with its own protection PCB. **No charger needed** — the XIAO charges it. The board has a 2-pin **1.25 mm** battery socket and BAT+/− solder pads; most hobby LiPos come with the bigger JST-PH 2.0 plug, so the easy path is to snip the plug off and solder the leads to BAT+/−. |
 | 1 | **Slide switch** (e.g. SS-12D00G3) | Real on/off switch — the XIAO has no power button. |
 | 4 | **M3 × 12 screws** | Self-tap into the printed bosses. |
 | – | 24 AWG wire, double-sided tape, 4 stick-on rubber feet | Feet optional. |
@@ -121,11 +121,20 @@ A few practical notes:
 
 ## 4. Flash the firmware
 
+Nothing but a **USB-C data cable and a computer** (Mac, Windows, Linux, ChromeOS)
+— no programmer, no J-Link, no Arduino IDE, no extra hardware. The board ships
+with a USB bootloader, so it shows up as a USB drive:
+
 1. **CircuitPython**: go to <https://circuitpython.org/board/Seeed_XIAO_nRF52840_Sense/>
-   and download the `.uf2`. Hold the XIAO's reset button, double-tap it — a drive
-   called `XIAO-SENSE` appears. Drag the `.uf2` onto it. The board reboots as a
-   drive called `CIRCUITPY`.
-2. **Libraries** — on a computer with the board plugged in:
+   and download the `.uf2` (same file for the Sense and non-Sense board). Plug
+   the XIAO into the computer, then **press its tiny reset button twice
+   quickly** — a drive called `XIAO-SENSE` appears (yes, even on the non-Sense
+   board). Drag the `.uf2` onto it. The drive vanishes and a new one called
+   `CIRCUITPY` appears: CircuitPython is running.
+
+   If the drive never appears: use a different cable — many USB-C cables are
+   charge-only and have no data wires. Then try the double-tap again.
+2. **Libraries** — with the board plugged in (still just USB):
    ```
    pip install circup
    circup install adafruit_ble adafruit_hid
@@ -204,9 +213,28 @@ buttons work out of the box.
 3. Stick the LiPo to the floor of the bay with double-sided tape (near the
    left/rear, clear of the button barrels). Wire the switch.
 4. Fit the base plate and four M3 screws. Put the rubber feet on.
-5. Charge through the USB-C window: the XIAO's charge LED glows red while
-   charging. It charges at about 50 mA, so a 500 mAh cell takes several hours —
-   fine overnight.
+5. That's it — no charger to buy. See "Charging" below.
+
+### Charging
+
+The XIAO has the charger built in (a BQ25101): **just plug any USB-C cable into
+the window in the back wall.** No external charger, no balance lead, no separate
+battery management board.
+
+- **The switch must be ON while charging.** The on/off switch is in series with
+  the battery, so with it off the charger can't reach the cell. Charge with the
+  switch on; then switch it off.
+- **It is slow, on purpose.** The charger runs at 50 mA by default (the firmware
+  asks for 100 mA via pin P0.13 when the CircuitPython build exposes it). So a
+  500 mAh cell is roughly 5–10 h and a 1000 mAh cell 10–20 h — an overnight
+  charge either way. This is also why a 500–1000 mAh cell is the sweet spot;
+  a 1800 mAh+ pack would take more than a day to fill.
+- The charge LED is the little red one on the board itself, so with the case
+  closed you won't see it. The blue blink when it connects tells you it has
+  power; if it's dark, charge it.
+- Any 5 V USB source works (a phone charger, a laptop port, a power bank).
+- Use a cell with a protection PCB, and don't leave it charging unattended for
+  long periods / in a hot place — the usual LiPo common sense.
 
 Battery life: connected over BLE the board draws roughly 1–3 mA, so 500 mAh is
 good for about a week or two of being left on — use the slide switch when it's

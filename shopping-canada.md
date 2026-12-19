@@ -3,10 +3,13 @@
 Prices in CAD, checked 19 Dec 2026 — treat them as a guide, stock and prices
 move. Links are plain product/category pages, no affiliate anything.
 
-The plan: **one RobotShop.ca order** for the board and battery (they're in
-Quebec, ship from Canada, and will ship a LiPo — DigiKey won't air-ship
-batteries), and **one Amazon.ca order** for the chunky stuff. DigiKey.ca is a
-good alternative for the board and buttons if you're already ordering there.
+The plan: **RobotShop.ca or DigiKey.ca** for the board (Canadian, CAD pricing),
+and **Amazon.ca** for the buttons, the LiPo and the small bits — Amazon is the
+only one with the right cell in stock when checked. DigiKey.ca is also a good
+single stop for board + buttons + switch if you'd rather not split the order.
+
+Flashing needs nothing but a **USB-C data cable and any computer** (see
+*Flash the firmware* in the README).
 
 ## 1. The board — Seeed XIAO nRF52840
 
@@ -17,19 +20,29 @@ good alternative for the board and buttons if you're already ordering there.
 
 ## 2. The battery — 3.7 V LiPo, 500–1000 mAh, protected
 
+**No charger is needed** — the XIAO charges the cell itself over USB-C (see
+*Charging* in the README). Just buy the cell.
+
 | Where | Price | Notes |
 |---|---|---|
-| [RobotShop.ca — 3.7 V 1000 mAh LiPo (for MakeBlock mBot)](https://ca.robotshop.com/products/37v-1000mah-5c-lipo-battery-makeblock-mbot) | **$10.01** | In stock. ~50 × 34 × 8.5 mm — fits the bay with room to spare. Comes with a JST plug; **check polarity** and see the connector note below. |
-| [pishop.ca — Adafruit 500 mAh LiPo with JST-PH](https://www.pishop.ca/product/lithium-ion-polymer-battery-3-7v-500mah/) | $13.95 | Protected cell, well known. Was out of stock when checked. |
-| Adafruit 1578 (500 mAh, protected) at DigiKey.ca | ~$10 | Listed but flagged "air shipments of this product are unavailable" — may be ground-only / unavailable to Canada. Buy the battery at RobotShop. |
+| [Amazon.ca — "3.7 V 1000 mAh LiPo"](https://www.amazon.ca/s?k=3.7V+1000mAh+lipo+battery+JST+protection) | $10–16 | Easiest today. Look for **3.7 V, 500–1000 mAh, single cell, "with protection circuit"**, and a size that fits: ~40 × 30 × 8 mm (803040) or ~50 × 34 × 5 mm (503450) both sit fine in the bay. Listings that came up: [AKZYTUE 803040 1000 mAh, JST-PH 2.0](https://www.amazon.ca/1000mAh-Battery-Rechargeable-Lithium-Connector/dp/B07BTWK13N) (~$16, 40×30×7.8 mm), [Qimoo 503450 1000 mAh](https://www.amazon.ca/Qimoo-Battery-Rechargeable-Connector-Electronic/dp/B0CNLP1J5K) (50×34×5 mm), [MakerHawk 4-pack 1000 mAh protected](https://www.amazon.ca/MakerHawk-Rechargeable-Protection-Connector-Electronic/dp/B0D9K7HQHT). |
+| RobotShop.ca — [LiPo battery category](https://ca.robotshop.com/collections/lithium-polymer-battery-packs) | $9–17 | The mBot 1000 mAh pack this list used to point at has been delisted. In stock now: "MBot Slim 1800 mAh" $16.99 (1 left — 1800 mAh takes ~1.5 days to charge at the XIAO's 50 mA, not ideal) and "Bitcraze 250 mAh" $9.29 (3 left, small). Fine as fallbacks, not first choice. |
+| [pishop.ca — Adafruit 500 mAh LiPo (JST-PH)](https://www.pishop.ca/product/lithium-ion-polymer-battery-3-7v-500mah/) | $13.95 | Protected, 29 × 36 × 4.75 mm — ideal size, and Adafruit quality. **Out of stock** when checked (their other Adafruit LiPo sizes too). |
+| Adafruit 1578 at DigiKey.ca | ~$10 | Flagged "air shipments of this product are unavailable" — not a practical option for Canada. |
 
 **Connector note.** The XIAO nRF52840's battery socket is a small **2-pin
-1.25 mm** (JST-1.25 / MX1.25 style), while almost every hobby LiPo — the mBot
-pack, the Adafruit packs — comes with the bigger **JST-PH 2.0** plug. Don't
-hunt for a 1.25 mm plug: snip the battery's plug off with 10 mm of wire left on,
-and solder the wires straight to the **BAT+** and **BAT−** pads on the underside
-of the XIAO (red = BAT+, black = BAT−). Never solder directly to the battery's
-tabs — always to its own leads.
+1.25 mm** (JST-1.25 / MX1.25 style), while almost every hobby LiPo comes with
+the bigger **JST-PH 2.0** plug. Don't hunt for a 1.25 mm plug: snip the battery's
+plug off with 10 mm of wire left on, and solder the wires straight to the
+**BAT+** and **BAT−** pads on the underside of the XIAO (red = BAT+, black =
+BAT−). That also sidesteps the "check the polarity" warning on every one of
+these packs. Never solder directly to the battery's tabs — always to its own
+leads.
+
+**One thing to watch on Amazon:** a 1.25 mm-plug pack looks like a direct fit
+(some are sold as "Micro PH1.25 for XIAO"), but the red/black order isn't
+guaranteed to match the board. Snip it and solder to the pads, and there is
+nothing to get wrong.
 
 ## 3. Three 60 mm arcade buttons with microswitch
 
@@ -53,10 +66,11 @@ with the button stays unused.
 
 ## Rough total
 
-- Board + battery from RobotShop: **~$24** + shipping (free over $100; the cart
-  quotes the rate for a small parcel — budget ~$10–15).
-- Buttons + switch + screws + wire from Amazon.ca: **~$40–50** (free over $35).
-- **About $75–95 all in**, with spares left over.
+- Board from RobotShop.ca ~$14 (or DigiKey.ca ~$16) + shipping (RobotShop free
+  over $100; a small parcel is ~$10–15 — the cart quotes it).
+- Battery + buttons + switch + screws + wire from Amazon.ca: **~$55–70** (free
+  over $35).
+- **About $80–100 all in**, with spares left over. No charger to buy.
 
 ## Check before you print
 
