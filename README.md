@@ -276,9 +276,19 @@ drag-and-drop drive — see §4. Nothing else to buy, and the FTDI stays in the
 drawer (it isn't a keyboard gadget; it can't make the Mini into a Bluetooth
 device either).
 
-**Can I use a different board?**
-Anything with Bluetooth LE that can act as an HID keyboard: other nRF52840
-boards (Adafruit Feather nRF52840, Raspberry Pi Pico W / Pico 2 W with
-CircuitPython). ESP32 boards can work too but iOS support for their HID examples
-is flakier. The firmware in `firmware/code.py` only uses `board.D0/D1/D2`, so
-it ports by changing those three lines.
+**Can I use a different board?** Only if it has a Bluetooth **LE** radio that
+can act as an HID keyboard:
+
+| Board | BLE? | Works? |
+|---|---|---|
+| Seeed XIAO nRF52840 | yes | **Yes** — what this project uses. LiPo charger on board, fits the shelf. |
+| Arduino Nano 33 BLE | yes (same nRF52840) | Yes, in principle — but 45 mm long (bigger shelf), no charger, 3.3 V only. |
+| Raspberry Pi Pico W / Pico 2 W | yes (CYW43) | Possible in CircuitPython, but no charger, 51 mm long, and BLE is newer / less proven on that radio. |
+| Raspberry Pi Pico (plain) | **no radio** | No. It's a USB keyboard only while cabled. |
+| ESP32 / ESP32-S3 | yes | Possible; iOS support for the BLE-HID examples is flakier, and no charger. |
+| ESP8266 (SparkFun Thing / Thing Dev, NodeMCU…) | **Wi-Fi only, no Bluetooth** | No. BLE arrived with the ESP32, not the ESP8266. |
+| Arduino Uno / Nano / Mini 05 / Leonardo | **no radio** | No. |
+
+The firmware in `firmware/code.py` only touches `board.D0`, `board.D1`,
+`board.D2` and an onboard LED, so porting it to another BLE board is those three
+lines plus its own Arduino-example/BLE setup.
