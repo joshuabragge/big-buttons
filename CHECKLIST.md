@@ -46,6 +46,10 @@ print or the firmware needs a tweak before you spend an evening on it.
       (Accelerate on + allowed for youtube.com), press each button.
 - [ ] Hold left + right 2 s → blue blinks 1/2/3 = mode (`both` is the default: 1 blink).
 - [ ] Hold middle 1.2 s → speed should snap back to 1×.
+- [ ] Hold middle + left 1.2 s → video jumps to a random speed at least 0.5× away
+      from the current one; blue double-blinks; play/pause state unchanged.
+- [ ] Hold middle + right 1.2 s → blue triple-blinks, then pulses once a second;
+      a new random speed every 30 s. Press any button → cycle stops (LED steady).
 - [ ] Unplug USB — the board should still run on battery (blue LED blinks).
 
 ## 4. Build it for real (30 min)

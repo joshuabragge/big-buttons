@@ -25,8 +25,32 @@ One remote, two "languages", sent together on every press:
 Play/pause is the standard **media key**, which works in all three places
 (computer YouTube, Safari + Accelerate, and the YouTube iPad app).
 
-Hold a speed button down and it repeats slowly, so the speed ramps.
-Hold the middle button down for ~1.2 s and playback jumps back to **1×**.
+### Gestures
+
+The same three buttons do more than one job when held:
+
+| Gesture | What it does |
+|---|---|
+| press left / right | one speed step slower / faster |
+| hold left / right | keeps stepping, slowly (speed ramps) |
+| press middle | play / pause |
+| **hold middle ~1.2 s** | back to **1×** |
+| **hold middle + left ~1.2 s** | **random jump** — one new speed, at least **0.5×** away from the current one |
+| **hold middle + right ~1.2 s** | **random cycle** — jumps to a random speed *now*, then a new random speed every **30 s** (each at least 0.5× from the one before). **Any button press stops it** — and still does its normal job. Blue LED pulses once a second while it runs |
+| hold left + right ~2 s | cycle key mode (pre-existing) — blue LED blinks 1 / 2 / 3 |
+
+The two random chords undo the pause that pressing *middle* caused, so
+play/pause ends up exactly as it was before the chord. Both land on an exact
+speed: the firmware walks the player down to the slowest rung (0.25×) and then
+up to the chosen one, so it doesn't matter where the speed was before.
+
+*One caveat:* the firmware keeps its own note of "which rung we're on" to enforce
+the ≥0.5× swing. If someone changes the speed by hand on screen, that note is
+stale and the swing is only approximate until the next reset or random jump.
+
+The ladder (8 rungs, 0.25× → 2.0×, step 0.25×) and the 30 s period are constants
+at the top of `code.py` (`RUNG_MIN`, `RUNG_STEP`, `N_RUNGS`, `RANDOM_PERIOD`,
+`RANDOM_MIN_RUNGS`) — change them there if a player's speed list is different.
 
 Everything is in this folder:
 

@@ -22,20 +22,32 @@
 #   YouTube on a computer, Safari + Accelerate, and the YouTube iPad app.
 #   Set PAUSE_USES_SPACE = True if you would rather send the space bar.
 #
-#   RESET TO 1x - hold the middle (pause) button for ~1.2 s. It jumps playback
-#   back to normal speed:
-#     Accelerate : sends its reset key  R
-#     YouTube web: no such shortcut exists, so it walks down to the slowest
-#                  speed (8 x Shift+,) and then up three steps (3 x Shift+.)
-#                  which always lands on exactly 1x, whatever speed it was at.
-#
-# Changing mode: hold the LEFT and RIGHT buttons down together for ~2 s.
-# The blue LED then blinks the new mode number (1 = both, 2 = youtube,
-# 3 = accelerate) and the setting is remembered. It also blinks the mode
-# number once each time it connects.
-#
 #   Hold a speed button down and it repeats slowly, so speed ramps.
+#
+# GESTURES (all on the same three buttons)
+#
+#   MIDDLE held ~1.2 s                back to 1x
+#   LEFT + RIGHT held ~2 s            cycle the key mode (LED blinks 1/2/3)
+#   MIDDLE + LEFT held ~1.2 s         RANDOM JUMP: one random speed at least
+#                                     0.5x away from the current one
+#   MIDDLE + RIGHT held ~1.2 s        RANDOM CYCLE: jump to a random speed now,
+#                                     then again every 30 s (each at least 0.5x
+#                                     from the one before). Press ANY button to
+#                                     stop it - that press still does its
+#                                     normal job. LED pulses once a second
+#                                     while the cycle is running.
+#
+#   Both random chords undo the pause that pressing MIDDLE caused, so the
+#   play/pause state is exactly as it was before the chord.
+#
+#   How a random jump works: the player only offers "one step faster / slower",
+#   so the firmware walks the speed down to the slowest rung (0.25x) and then
+#   up to the chosen rung - that lands on exactly the chosen speed whatever it
+#   was at before. The firmware keeps its own note of the current rung; if
+#   someone changes the speed on screen by hand, that note is out of date and
+#   the "at least 0.5x" rule is only approximate until the next reset/jump.
 
+import random
 import time
 import board
 import digitalio
@@ -72,11 +84,20 @@ MODES = (
 MODE_DEFAULT = 0
 STEP_GAP = 0.04          # seconds between the steps of one press
 
-# "Back to 1x" recipes, one per mode. YouTube's ladder is
-# 0.25 0.5 0.75 1 1.25 1.5 1.75 2, so 8 x "<" hits the floor from anywhere and
+# ----------------------------- the speed ladder -----------------------------
+# The player's speeds, slowest first. YouTube's web player steps through
+# 0.25 0.5 0.75 1 1.25 1.5 1.75 2.0 (Accelerate is the same ladder), so a
+# "rung" is one press. Everything below talks in rung numbers 0..N_RUNGS-1.
+RUNG_MIN = 0.25                             # slowest speed  (rung 0)
+RUNG_STEP = 0.25                            # how far one press moves
+N_RUNGS = 8                                 # 0..7  ->  0.25x .. 2.0x
+ONE_X = int(round((1.0 - RUNG_MIN) / RUNG_STEP))   # rung of 1x  (= 3)
+FLOOR_WALKS = N_RUNGS                       # "slower" presses that always reach the floor
+
+# "Back to 1x" recipes, one per mode. 8 x "<" hits the floor from anywhere and
 # 3 x ">" climbs back to exactly 1.  Accelerate has a single reset key: R.
 R_STEP = ((Keycode.R,),)                             # Accelerate: reset to 1x
-WALK_TO_1X = (SHIFT_COMMA,) * 8 + (SHIFT_PERIOD,) * 3  # YouTube: floor, then 3 up
+WALK_TO_1X = (SHIFT_COMMA,) * FLOOR_WALKS + (SHIFT_PERIOD,) * ONE_X
 RESET = (
     WALK_TO_1X + R_STEP,        # 0 both      : YouTube walk + Accelerate R
     WALK_TO_1X,                 # 1 youtube   : walk only
@@ -93,7 +114,10 @@ DEBOUNCE = 0.04      # seconds a button must be stable before it counts
 HOLD_DELAY = 0.45    # how long to hold a speed button before it starts repeating
 REPEAT = 0.30        # seconds between repeats while held
 MODE_HOLD = 2.0      # hold LEFT + RIGHT this long to change mode
-RESET_HOLD = 1.2     # hold the MIDDLE button this long to jump back to 1x
+RESET_HOLD = 1.2     # hold the MIDDLE button (alone) this long to jump back to 1x
+RANDOM_HOLD = 1.2    # hold MIDDLE + LEFT, or MIDDLE + RIGHT, this long
+RANDOM_PERIOD = 30.0  # seconds between the random jumps of the random cycle
+RANDOM_MIN_RUNGS = 2  # smallest random swing, in rungs: 2 = 0.5x
 NAME = "BigButtons"  # how the iPad / computer lists it in Bluetooth settings
 
 # ----------------------------- hardware -------------------------------------
@@ -119,12 +143,21 @@ def led(on):
 
 
 def blink(n, on_time=0.09, gap=0.17):
-    """n quick blue blinks - used to show the mode number."""
+    """n quick blue blinks - used to show the mode number / gesture feedback."""
     for _ in range(n):
         led(True)
         time.sleep(on_time)
         led(False)
         time.sleep(gap)
+
+
+# ----------------------------- random speed ---------------------------------
+def pick_target(cur):
+    """Pick a rung at least RANDOM_MIN_RUNGS away from rung `cur` (>= 0.5x swing)."""
+    far = [k for k in range(N_RUNGS) if abs(k - cur) >= RANDOM_MIN_RUNGS]
+    if not far:                                 # only if the ladder is tiny
+        far = [k for k in range(N_RUNGS) if k != cur]
+    return far[random.randrange(len(far))]
 
 
 # ----------------------------- charging -------------------------------------
@@ -245,11 +278,21 @@ def send_reset(mode):
         time.sleep(RESET_GAP)
 
 
+def goto_speed(mode, target):
+    """Land on rung `target` (0 = slowest) exactly: walk to the floor, then up."""
+    for _ in range(FLOOR_WALKS):
+        send_speed(mode, "slower")
+    for _ in range(target):
+        send_speed(mode, "faster")
+
+
 # ----------------------------- main loop ------------------------------------
 mode = load_mode()
+speed_idx = ONE_X            # the firmware's note of the current rung (starts at 1x)
+random_active = False        # the 30 s random cycle is running
+next_random_at = 0.0
 led_until = 0.0
-chord_since = 0.0
-chord_fired = False
+chord = {"mode": [0.0, False], "once": [0.0, False], "cycle": [0.0, False]}
 
 while True:
     # ---- not connected: advertise and blink the blue LED slowly ----
@@ -268,51 +311,91 @@ while True:
         except Exception:
             pass
         blink(mode + 1)                         # show which mode is active
-        chord_since = 0.0
-        chord_fired = False
+        random_active = False
+        speed_idx = ONE_X
+        for st in chord.values():
+            st[0] = 0.0
+            st[1] = False
 
     # ---- connected: watch the buttons ----
     while ble.connected:
         now = time.monotonic()
         both_speed = b_slower.down and b_faster.down
+        mid_left = b_pause.down and b_slower.down
+        mid_right = b_pause.down and b_faster.down
+        any_chord = both_speed or mid_left or mid_right
 
-        # mode change: hold LEFT + RIGHT together for MODE_HOLD seconds
-        if both_speed:
-            if chord_since == 0.0:
-                chord_since = now
-            if not chord_fired and now - chord_since >= MODE_HOLD:
-                chord_fired = True
+        # ---- hold-combination gestures ----
+        for key, active, hold in (("mode", both_speed, MODE_HOLD),
+                                  ("once", mid_left, RANDOM_HOLD),
+                                  ("cycle", mid_right, RANDOM_HOLD)):
+            st = chord[key]
+            if not active:
+                st[0] = 0.0
+                st[1] = False
+                continue
+            if st[0] == 0.0:
+                st[0] = now
+            if st[1] or now - st[0] < hold:
+                continue
+            st[1] = True                        # one-shot: fires once per hold
+            if key == "mode":
                 mode = (mode + 1) % len(MODE_NAMES)
                 save_mode(mode)
                 blink(mode + 1)                 # 1 = both, 2 = youtube, 3 = accelerate
-                now = time.monotonic()
-        else:
-            chord_since = 0.0
-            chord_fired = False
+            else:
+                send_pause()                    # undo the pause from pressing MIDDLE
+                target = pick_target(speed_idx)
+                goto_speed(mode, target)
+                speed_idx = target
+                if key == "once":
+                    blink(2)                    # random jump done
+                else:
+                    random_active = True        # start (or restart) the 30 s cycle
+                    next_random_at = time.monotonic() + RANDOM_PERIOD
+                    blink(3)
+            now = time.monotonic()
+
+        # ---- the random cycle: jump every RANDOM_PERIOD seconds ----
+        if random_active and now >= next_random_at:
+            target = pick_target(speed_idx)
+            goto_speed(mode, target)
+            speed_idx = target
+            next_random_at = time.monotonic() + RANDOM_PERIOD
+            now = time.monotonic()
 
         for b in buttons:
             ev = b.poll(now)
             if not ev:
                 continue
-            if ev == 2 and both_speed:
-                continue                        # no runaway repeat while doing the chord
+            if ev == 2 and any_chord:
+                continue                        # no runaway repeat while doing a chord
+            if ev == 3 and any_chord:
+                continue                        # MIDDLE's long press belongs to a chord
+            if ev == 1:
+                random_active = False           # any button press hands control back
             try:
-                if ev == 3:                     # middle button held: back to 1x
+                if ev == 3:                     # MIDDLE held alone: back to 1x
                     send_reset(mode)
+                    speed_idx = ONE_X
                 elif b is b_pause:
                     send_pause()
                 elif b is b_slower:
                     send_speed(mode, "slower")
+                    speed_idx = max(0, speed_idx - 1)
                 else:
                     send_speed(mode, "faster")
+                    speed_idx = min(N_RUNGS - 1, speed_idx + 1)
             except Exception:
                 pass
             led_until = time.monotonic() + 0.06  # quick flash = "I sent it"
 
         now = time.monotonic()
-        if led_until and now > led_until:
+        if led_until and now < led_until:
+            led(True)                            # key-sent flash
+        elif random_active and (now % 1.0) < 0.07:
+            led(True)                            # heartbeat: random cycle is on
+        else:
             led(False)
             led_until = 0.0
-        elif led_until:
-            led(True)
         time.sleep(0.01)

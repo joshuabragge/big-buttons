@@ -34,7 +34,8 @@ for _n in ("SHIFT", "PERIOD", "COMMA", "D", "S", "R", "SPACEBAR"):
     setattr(Keycode, _n, KC(_n))
 
 chunk = src[src.index("SHIFT_PERIOD ="):src.index("# ----------------------------- bluetooth")]
-ns = {"digitalio": digitalio, "board": board, "Keycode": Keycode, "time": __import__("time")}
+ns = {"digitalio": digitalio, "board": board, "Keycode": Keycode,
+      "time": __import__("time"), "random": __import__("random")}
 exec(chunk, ns)
 
 DEBOUNCE, HOLD_DELAY, REPEAT, RESET_HOLD = ns["DEBOUNCE"], ns["HOLD_DELAY"], ns["REPEAT"], ns["RESET_HOLD"]
@@ -95,4 +96,23 @@ for i, r in enumerate(RESET):
     print(f"mode {i} reset: {len(r)} steps ->", [ "+".join(k.name for k in step) for step in r ][:5], "... +" + "+".join(k.name for k in r[-1]) if len(r) > 5 else "")
 assert len(RESET[0]) == 12 and len(RESET[1]) == 11 and len(RESET[2]) == 1
 assert RESET[2][0][0].name == "R"
+
+# 6. the speed ladder: 1x is rung ONE_X, and the floor walk reaches rung 0
+assert ns["N_RUNGS"] == 8 and ns["ONE_X"] == 3, (ns["N_RUNGS"], ns["ONE_X"])
+assert ns["FLOOR_WALKS"] >= ns["N_RUNGS"] - 1, "not enough slower presses to reach the floor"
+print("ladder: rung %d = 1x, %d rungs, floor walk %d" % (ns["ONE_X"], ns["N_RUNGS"], ns["FLOOR_WALKS"]))
+
+# 7. random target: always a valid rung, never the same, always >= 0.5x away
+pick_target = ns["pick_target"]
+min_gap = ns["RANDOM_MIN_RUNGS"]           # 2 rungs = 0.5x
+assert min_gap == 2
+seen = set()
+for cur in range(ns["N_RUNGS"]):
+    for _ in range(400):
+        k = pick_target(cur)
+        assert 0 <= k < ns["N_RUNGS"], (cur, k)
+        assert abs(k - cur) >= min_gap, (cur, k)
+        seen.add((cur, k))
+print("random target ok: %d distinct (from,to) pairs, min swing %.2fx" % (
+    len(seen), min_gap * ns["RUNG_STEP"]))
 print("ALL OK")
