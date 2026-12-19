@@ -34,6 +34,7 @@ Everything is in this folder:
 README.md                        this guide
 firmware/code.py                 CircuitPython firmware for the XIAO
 firmware/test_button_logic.py    laptop-side test for the button logic (no hardware)
+shopping-canada.md               where to buy the parts in Canada
 wiring/wiring.png                wiring diagram  (drawing: wiring/make_wiring.py)
 enclosure/xiao_button_box.scad   parametric OpenSCAD source for the case
 enclosure/stl/                   ready-to-slice STLs
@@ -48,15 +49,18 @@ Licence: MIT (see `LICENSE`). Built for one kid; copy it, change it, print it.
 
 | Qty | Part | Notes |
 |---|---|---|
-| 1 | **Seeed XIAO nRF52840** (Sense version also fine) | ~ $12. Tiny BLE board, USB-C, built-in LiPo charger, has BAT pads. |
+| 1 | **Seeed XIAO nRF52840** (Sense version also fine) | Tiny BLE board, USB-C, built-in LiPo charger, BAT pads. ~$14–16 in Canada. |
 | 3 | **60 mm arcade buttons** with microswitch | The big chunky ones. Get a *normally open* microswitch (3 tabs: COM, NO, NC). Sanwa OBSF-60 style or the cheap clones both work. |
-| 1 | **3.7 V LiPo, 500–1000 mAh**, with protection circuit | Needs to be ≤ ~55 × 30 × 6 mm to sit in the bay. JST plug is handy; otherwise solder to the board's BAT pads. |
+| 1 | **3.7 V LiPo, 500–1000 mAh**, with protection circuit | Up to about 50 × 35 × 9 mm sits comfortably in the bay. The board has a 2-pin **1.25 mm** battery socket and BAT+/− solder pads; most hobby LiPos come with the bigger JST-PH 2.0 plug, so the easy path is to snip the plug off and solder the leads to BAT+/−. |
 | 1 | **Slide switch** (e.g. SS-12D00G3) | Real on/off switch — the XIAO has no power button. |
 | 4 | **M3 × 12 screws** | Self-tap into the printed bosses. |
 | – | 24 AWG wire, double-sided tape, 4 stick-on rubber feet | Feet optional. |
 
 You also need: soldering iron, small screwdriver, USB-C data cable, a computer
 to flash the board, and a 3D printer.
+
+**Buying in Canada?** `shopping-canada.md` has links, prices and stock for each
+part (RobotShop.ca, Amazon.ca, DigiKey.ca).
 
 > The buttons come with LEDs and a resistor. You can ignore the LED and wire the
 > switch only — that's what the diagram does. (If you want them lit, wire the
