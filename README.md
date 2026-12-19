@@ -288,6 +288,8 @@ can act as an HID keyboard:
 | ESP32 / ESP32-S3 | yes | Possible; iOS support for the BLE-HID examples is flakier, and no charger. |
 | ESP8266 (SparkFun Thing / Thing Dev, NodeMCU…) | **Wi-Fi only, no Bluetooth** | No. BLE arrived with the ESP32, not the ESP8266. |
 | Arduino Uno / Nano / Mini 05 / Leonardo | **no radio** | No. |
+| Raspberry Pi Zero / Zero 2 (no W) | **no radio** | No. USB-gadget keyboard only while cabled. |
+| Raspberry Pi Zero W / Zero 2 W | yes (BLE 4.1) + Wi-Fi | Technically can be a BLE keyboard through Linux/BlueZ, but wrong tool: ~30 s boot, needs a 5 V boost + charger for a LiPo, draws 100 mA+ idle (hours, not weeks, per charge), and cutting power with a switch risks the SD card. Fine on USB power at a desk, not as a battery toy. |
 
 The firmware in `firmware/code.py` only touches `board.D0`, `board.D1`,
 `board.D2` and an onboard LED, so porting it to another BLE board is those three
