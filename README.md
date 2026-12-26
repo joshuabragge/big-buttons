@@ -120,6 +120,29 @@ Case size is **216 × 130 × 54 mm**. Button centres are 72 mm apart, 58 mm from
 the front edge; holes are Ø 56 mm. Expect roughly 100–200 g of filament and
 most of an afternoon on a typical printer.
 
+### Printing on a small printer (Prusa MINI and friends)
+
+A 216 mm body doesn't fit the MINI's 180 mm bed. `enclosure/stl/prusa-mini/`
+contains a **staggered-layout** variant that does: the play button sits
+front-centre and the `<<` / `>>` buttons sit behind it left and right
+(triangle layout), shrinking the case to **168 × 130 × 54 mm** while keeping
+all three 60 mm buttons, the 4 mm walls, the ribs, the 8 plate screws and the
+TPU bumper. The XIAO bay moves to the left rear and the on/off switch slot to
+the front-left wall.
+
+To regenerate them (needs OpenSCAD):
+
+```
+MINI='-D stagger=true -D W=168 -D stag_u=46 -D button_y_f=40 -D button_y_b=90 -D board_x0=75 -D board_x1=93 -D switch_y=30'
+openscad -D part="'body_print'" $MINI -o body.stl   enclosure/xiao_button_box.scad
+openscad -D part="'plate'"      $MINI -o plate.stl  enclosure/xiao_button_box.scad
+openscad -D part="'bumper'"     $MINI -o bumper.stl enclosure/xiao_button_box.scad
+```
+
+Note the icons are partly hidden under the button skirts in this layout
+(there is little spare panel between the holes); add `-D icons=false` to drop
+them.
+
 **Before printing:** measure your buttons' barrel and the depth of the switch
 below the panel.
 
