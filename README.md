@@ -107,6 +107,9 @@ Files in `enclosure/stl/`:
   sides, has a lip that hooks under the plate (it doubles as feet), and is
   notched for the USB-C window and the switch.
 - `body_45mm_buttons.stl` — same shell for smaller 45 mm buttons (no engraved icons).
+- `button_adapter_ring.stl` — 3 needed if you use a body printed with the old
+  Ø56 holes: each ring presses/glues into a big hole and reduces it to the
+  Ø25 neck hole (regenerate with `part='adapter'` if you changed `button_hole`).
 
 Suggested settings: 0.2 mm layers, **4 perimeters, 25 % gyroid infill, PETG**
 (PLA works but is more brittle; PLA+ is a good middle ground),
@@ -117,8 +120,9 @@ bosses, ribs) is designed to print without support. Print the bumper
 separately, in TPU, with no supports.
 
 Case size is **216 × 130 × 54 mm**. Button centres are 72 mm apart, 58 mm from
-the front edge; holes are Ø 56 mm. Expect roughly 100–200 g of filament and
-most of an afternoon on a typical printer.
+the front edge; holes are Ø 25 mm (for the threaded ~24 mm neck that the 60 mm
+illuminated buttons mount through — see *Before printing* below). Expect
+roughly 100–200 g of filament and most of an afternoon on a typical printer.
 
 ### Printing on a small printer (Prusa MINI and friends)
 
@@ -143,10 +147,15 @@ Note the icons are partly hidden under the button skirts in this layout
 (there is little spare panel between the holes); add `-D icons=false` to drop
 them.
 
-**Before printing:** measure your buttons' barrel and the depth of the switch
-below the panel.
+**Before printing:** measure your buttons with calipers. There are two common
+60 mm button styles:
 
-- Barrel fits a 55–57 mm hole → default is fine.
+- **Neck-mount** (uxcell / generic LED illuminated buttons): a small threaded
+  neck ~23.5 mm OD passes through the panel and a retaining nut clamps it.
+  The default `button_hole = 25` suits these — set it to the measured neck
+  OD + ~1 mm if yours differs, and check the nut sits flat on the 4 mm panel.
+- **Full-barrel** (Sanwa OBSF-60 style): the whole ~55–57 mm barrel goes
+  through the hole → render with `-D button_hole=56`.
 - Deeper than ~48 mm below the panel → raise `Hf`/`Hb` (they are the box height).
 - Different button size → re-render from the source, e.g. for 45 mm buttons:
   `openscad -D part='"body_print"' -D button_hole=43 -D button_pitch=52 -o body.stl enclosure/xiao_button_box.scad`

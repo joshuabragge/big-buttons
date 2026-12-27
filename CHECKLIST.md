@@ -5,12 +5,19 @@ print or the firmware needs a tweak before you spend an evening on it.
 
 ## 0. Unbox and measure (10 min)
 
-- [ ] **Button barrel diameter** (the part that goes through the panel).
-      Model hole is **Ø56 mm**. Smaller barrel (50–55) still works — bezel hides
-      the gap; bigger → re-export with `-D button_hole=<measured>`.
-- [ ] **Button depth below the panel** (bezel face to the bottom of the
+- [ ] **Threaded neck diameter** (the neck that goes through the panel —
+      NOT the 60 mm bezel). Spec sheets say **~23.5 mm**; the re-rendered STLs
+      now have **Ø25 holes** (neck OD + ~1 mm). If your measured neck differs,
+      re-export with `-D button_hole=<neck OD + 1>`.
+- [ ] **Retaining nut outer diameter** — it must sit flat on the underside of
+      the 4 mm panel and overlap the hole on all sides.
+- [ ] **Thread length below the panel** — must span the 4 mm panel plus enough
+      thread for the nut to bite (≥ ~6 mm past the nut is comfortable).
+- [ ] **Depth below the panel** (bezel face to the bottom of the
       microswitch). Case gives **46 mm** of clear room. Deeper → raise `Hf`/`Hb`
       and re-export.
+- [ ] **Bezel diameter** — should measure ~60 mm; it must overlap the printed
+      hole all the way round (no visible gap when the button is pushed in).
 - [ ] **Battery size** — up to ~50 × 35 × 9 mm fits in the floor bay.
 - [ ] Confirm the battery is marked **3.7 V, 500–1000 mAh, with protection**.
 - [ ] XIAO: check it has a **USB-C socket** and the tiny **reset button** beside it.
@@ -22,6 +29,10 @@ print or the firmware needs a tweak before you spend an evening on it.
       Snap out the thin support that grows to the board shelf inside.
 - [ ] `enclosure/stl/base_plate.stl` — flat, same settings.
 - [ ] `enclosure/stl/bumper_tpu.stl` — TPU, no supports (optional but worth it).
+- [ ] Using a body printed with the OLD Ø56 holes? Also print 3×
+      `enclosure/stl/button_adapter_ring.stl` (PETG, flat, no supports) and
+      glue one into each hole — it converts 56 down to 25 for the neck-mount
+      buttons.
 - [ ] Test-fit: push one button through its hole. It should click in and not
       spin freely once the ring/nut is on.
 
