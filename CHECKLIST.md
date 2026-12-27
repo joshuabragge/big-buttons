@@ -18,6 +18,10 @@ print or the firmware needs a tweak before you spend an evening on it.
       and re-export.
 - [ ] **Bezel diameter** — should measure ~60 mm; it must overlap the printed
       hole all the way round (no visible gap when the button is pushed in).
+- [ ] **Bezel taper** (only if using the optional guard rings) — caliper the
+      bezel near its base (~60.5 measured) and near the face. The guard's bore
+      (`guard_id = 58`) must sit between those two numbers so the bezel wedges
+      and seats; adjust and re-render `part='guard'` if not.
 - [ ] **Battery size** — up to ~50 × 35 × 9 mm fits in the floor bay.
 - [ ] Confirm the battery is marked **3.7 V, 500–1000 mAh, with protection**.
 - [ ] XIAO: check it has a **USB-C socket** and the tiny **reset button** beside it.
@@ -33,6 +37,9 @@ print or the firmware needs a tweak before you spend an evening on it.
       `enclosure/stl/button_adapter_ring.stl` (PETG, flat, no supports) and
       glue one into each hole — it converts 56 down to 25 for the neck-mount
       buttons.
+- [ ] Optional protection: print 3× `enclosure/stl/button_guard_ring.stl`
+      (PETG, flat, no supports). Slip one over each neck **before** the button
+      goes in; the retaining nut pinches it against the panel. No glue.
 - [ ] Test-fit: push one button through its hole. It should click in and not
       spin freely once the ring/nut is on.
 
