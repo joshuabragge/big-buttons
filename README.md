@@ -110,6 +110,11 @@ Files in `enclosure/stl/`:
 - `button_adapter_ring.stl` — 3 needed if you use a body printed with the old
   Ø56 holes: each ring presses/glues into a big hole and reduces it to the
   Ø25 neck hole (regenerate with `part='adapter'` if you changed `button_hole`).
+- `button_guard_ring.stl` — optional protective collar around each button
+  (print 3, PETG, flat). Slip it over the neck before the button goes in; the
+  button's own retaining nut pinches the ring against the panel — no glue.
+  Tune `guard_id` to the bezel taper if the seat isn't snug; raise
+  `guard_lip_h` for more face protection.
 
 Suggested settings: 0.2 mm layers, **4 perimeters, 25 % gyroid infill, PETG**
 (PLA works but is more brittle; PLA+ is a good middle ground),

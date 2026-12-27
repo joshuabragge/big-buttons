@@ -55,6 +55,17 @@ shelf_z      = 5.0;   // top surface of the shelf (board sits here)
 adapter_od = 55.8;   // outer diameter: press-fits into the old Ø56 cut-out
 adapter_t  = 4;      // matches the 4 mm panel thickness
 
+/* [Button guard - pinch-mounted protector collar, print 3] */
+// Sits ON TOP of the panel and is pinched in the button's own clamp stack
+// (retaining nut -> panel -> ring flange -> bezel), so no glue, no screws.
+// Slip each ring over the neck BEFORE inserting the button.
+guard_id       = 58;   // bore the tapered bezel wedges into: must be between
+                       // the bezel's face-edge diameter and its base (measured
+                       // 60.5 at the base - caliper the taper and tune)
+guard_od       = 66;   // OD: clears neighbours (closest centres ~68 mm, mini layout)
+guard_flange_t = 2.5;  // flange pinched between panel and bezel
+guard_lip_h    = 8;    // protective lip standing proud around the button
+
 /* [Look] */
 icons        = true;  // engrave  >>  <<  >|  icons on the panel in front of each button
 
@@ -270,6 +281,23 @@ module adapter_ring() {
     }
 }
 
+// ----------------------------- button guard ---------------------------------
+// Protective collar around each button: the flange is captured by the
+// button's own retaining nut (nut -> panel -> flange -> tapered bezel), and
+// the lip stands proud to take scrapes and face-down drops. The bezel wedges
+// into the bore, which self-centres it. No glue needed.
+module guard_ring() {
+    difference() {
+        union() {
+            cylinder(h = guard_flange_t, d = guard_od);                    // flange
+            translate([0, 0, guard_flange_t])
+                cylinder(h = guard_lip_h, d = guard_od);                   // lip
+        }
+        translate([0, 0, -1])
+            cylinder(h = guard_flange_t + guard_lip_h + 2, d = guard_id);  // bore
+    }
+}
+
 // ----------------------------- output --------------------------------------
 module assembly() { body(); translate([0, 0, -plate_t]) plate(); }
 
@@ -288,6 +316,7 @@ if (show == "both")  assembly();
 if (show == "body_print")                   // body flipped: button panel on the bed
     translate([0, D, Hb]) rotate([180, 0, 0]) body();
 if (show == "adapter") adapter_ring();
+if (show == "guard") guard_ring();
 if (show == "section") cutaway();
 if (show == "slice") projection(cut = true) translate([0, 0, -slice_z]) body();
 
