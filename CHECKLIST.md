@@ -37,9 +37,14 @@ print or the firmware needs a tweak before you spend an evening on it.
       `enclosure/stl/button_adapter_ring.stl` (PETG, flat, no supports) and
       glue one into each hole — it converts 56 down to 25 for the neck-mount
       buttons.
-- [ ] Optional protection: print 3× `enclosure/stl/button_guard_ring.stl`
-      (PETG, flat, no supports). Slip one over each neck **before** the button
-      goes in; the retaining nut pinches it against the panel. No glue.
+- [ ] Optional protection — pick one:
+      · 3× `enclosure/stl/button_guard_ring.stl` (a collar per button), or
+      · 1× `enclosure/stl/face_guard_mini.stl` (staggered layout) or
+        `enclosure/stl/face_guard.stl` (straight row) — the whole-panel
+        lattice: the three collars joined by raised struts, so a face-down
+        drop lands on the lattice, never the buttons.
+      Either way: slip it over the neck(s) **before** the button goes in; the
+      retaining nuts pinch it against the panel. No glue.
 - [ ] Test-fit: push one button through its hole. It should click in and not
       spin freely once the ring/nut is on.
 
