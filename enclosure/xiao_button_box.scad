@@ -19,7 +19,12 @@ Hf           = 54;    // body height at the FRONT edge  (keep = Hb for a FLAT to
 Hb           = 54;    // body height at the BACK edge   (make it > Hf for a sloped top)
 corner_r     = 14;    // radius of the 4 vertical corners
 
-button_hole  = 56;    // cut-out diameter for your buttons (60mm arcade btn ~ 55-57)
+// Cut-out diameter for the button NECK that passes through the panel.
+// The uxcell 60mm LED buttons (B07XYV5NNP) have a small threaded neck of
+// ~23.5 mm (M24-class) - NOT a fat barrel - so the default is 25 mm.
+// For full-barrel buttons (Sanwa OBSF-60 style) set -D button_hole=56 instead.
+// Confirm with calipers before printing: neck OD + ~1 mm of clearance.
+button_hole  = 25;
 button_pitch = 72;    // straight row: centre-to-centre spacing of the 3 buttons
 button_y     = 58;    // straight row: button centres, distance from the front edge
 
@@ -45,6 +50,10 @@ board_len    = 21.0;  // XIAO board length (Y)
 board_t      = 1.0;   // PCB thickness
 usbc_h       = 3.2;   // USB-C connector height above the PCB
 shelf_z      = 5.0;   // top surface of the shelf (board sits here)
+
+/* [Adapter ring - salvage for bodies printed with the old Ø56 holes] */
+adapter_od = 55.8;   // outer diameter: press-fits into the old Ø56 cut-out
+adapter_t  = 4;      // matches the 4 mm panel thickness
 
 /* [Look] */
 icons        = true;  // engrave  >>  <<  >|  icons on the panel in front of each button
@@ -251,6 +260,16 @@ module bumper() {
     }
 }
 
+// ----------------------------- adapter ring ---------------------------------
+// One ring per button: glues/presses into an old Ø56 hole and gives the small
+// neck-mount button a proper Ø<button_hole> hole. Print 3, flat, no supports.
+module adapter_ring() {
+    difference() {
+        cylinder(h = adapter_t, d = adapter_od);
+        translate([0, 0, -1]) cylinder(h = adapter_t + 2, d = button_hole);
+    }
+}
+
 // ----------------------------- output --------------------------------------
 module assembly() { body(); translate([0, 0, -plate_t]) plate(); }
 
@@ -268,5 +287,7 @@ if (show == "bumper") bumper();
 if (show == "both")  assembly();
 if (show == "body_print")                   // body flipped: button panel on the bed
     translate([0, D, Hb]) rotate([180, 0, 0]) body();
+if (show == "adapter") adapter_ring();
 if (show == "section") cutaway();
 if (show == "slice") projection(cut = true) translate([0, 0, -slice_z]) body();
+
