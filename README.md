@@ -120,12 +120,12 @@ Files in `enclosure/stl/`:
 
 
 Suggested settings: 0.2 mm layers, **4 perimeters, 25 % gyroid infill, PETG**
-(PLA works but is more brittle; PLA+ is a good middle ground),
-**supports: yes, "touching build plate" only**. While printing the upside-down
-body one thin support column will grow up to the little board shelf inside the
-case — that is expected; snap it out afterwards. Everything else (holes,
-bosses, ribs) is designed to print without support. Print the bumper
-separately, in TPU, with no supports.
+(PLA works but is more brittle; PLA+ is a good middle ground).
+**Supports: none.** The body prints panel-down with everything standing on the
+bed — bosses, ribs and icons included. (An earlier revision had a floating
+1 mm shelf for the controller that printed as an unsupported overhang and
+sagged; it is gone — the XIAO now foam-tapes to the bay floor and the USB-C
+window still lines up.) Print the bumper separately, in TPU, with no supports.
 
 Case size is **216 × 130 × 54 mm**. Button centres are 72 mm apart, 58 mm from
 the front edge; holes are Ø 25 mm (for the threaded ~24 mm neck that the 60 mm
@@ -151,9 +151,10 @@ openscad -D part="'plate'"      $MINI -o plate.stl  enclosure/xiao_button_box.sc
 openscad -D part="'bumper'"     $MINI -o bumper.stl enclosure/xiao_button_box.scad
 ```
 
-Note the icons are partly hidden under the button skirts in this layout
-(there is little spare panel between the holes); add `-D icons=false` to drop
-them.
+The icons are engraved in the gaps that stay clear of the optional enclosure
+cups: the play glyph sits in the centre gap behind the front button and the
+`<<` / `>>` glyphs beside it, in line with their own buttons. Add
+`-D icons=false` to drop them if you'd rather have a clean panel.
 
 **Before printing:** measure your buttons with calipers. There are two common
 60 mm button styles:
@@ -287,9 +288,13 @@ buttons work out of the box.
 
 1. Push the three buttons in from the **front**; the snap ring / screw collar
    goes on from behind the panel.
-2. Screw or glue the XIAO into the rear bay: it lies flat on the little shelf,
-   USB-C end against the back wall, lined up with the USB-C window. A dab of
-   hot glue or a strip of foam tape holds it.
+2. Mount the XIAO in the rear bay: it lies on a foam-tape pad on the bay floor
+   (a shallow dimple shows where), USB-C end against the back wall, lined up
+   with the USB-C window. The pad lifts the connector to window height. A dab
+   of hot glue or more foam tape holds it. (If your printed body's old board
+   shelf sagged, just sand/trim the sag away and mount the board on the floor
+   as described — or use a short USB-C extension cable glued into the window
+   so alignment stops mattering.)
 3. Stick the LiPo to the floor of the bay with double-sided tape (near the
    left/rear, clear of the button barrels). Wire the switch.
 4. Fit the base plate and the 8 M3 screws (in the corners and between the

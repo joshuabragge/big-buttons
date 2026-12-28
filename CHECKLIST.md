@@ -30,8 +30,7 @@ print or the firmware needs a tweak before you spend an evening on it.
 ## 1. Print (an afternoon)
 
 - [ ] `enclosure/stl/body_60mm_buttons.stl` — PETG, 0.2 mm, 4 perimeters,
-      25 % gyroid, **supports: touching build plate only**.
-      Snap out the thin support that grows to the board shelf inside.
+      25 % gyroid, **supports: none** (the flat-top body prints clean).
 - [ ] `enclosure/stl/base_plate.stl` — flat, same settings.
 - [ ] `enclosure/stl/bumper_tpu.stl` — TPU, no supports (optional but worth it).
 - [ ] Using a body printed with the OLD Ø56 holes? Also print 3×
@@ -83,8 +82,9 @@ print or the firmware needs a tweak before you spend an evening on it.
 - [ ] Buttons in from the front, retaining ring/nut on, **thin bead of hot glue**
       around each ring so it can't unscrew.
 - [ ] Switch in its slot on the left wall, drop of hot glue.
-- [ ] XIAO on the rear shelf, USB-C end facing the back wall window, foam tape /
-      dab of hot glue.
+- [ ] XIAO on a foam-tape pad in the rear bay (bay floor has a shallow guide
+      dimple), USB-C end facing the back wall window, foam tape / dab of hot
+      glue. Foam-tape stack ≈ 1 mm puts the connector level with the window.
 - [ ] Battery taped down **and** taped over; service loop in every wire; nothing
       taut or crossing the rim.
 - [ ] Base plate in the rabbet, **8 × M3 × 12** screws, finger-tight + quarter turn.
