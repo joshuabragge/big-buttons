@@ -66,9 +66,6 @@ guard_od       = 66;   // OD: clears neighbours (closest centres ~68 mm, mini la
 guard_flange_t = 2.5;  // flange pinched between panel and bezel
 guard_lip_h    = 8;    // protective lip standing proud around the button
 
-/* [Face guard - whole-panel X lattice, print 1 instead of 3 rings] */
-face_guard_bar   = 8;  // width of the raised struts joining the collars
-
 /* [Look] */
 icons        = true;  // engrave  >>  <<  >|  icons on the panel in front of each button
 
@@ -301,38 +298,6 @@ module guard_ring() {
     }
 }
 
-// ----------------------------- face guard -----------------------------------
-// Whole-panel lattice: the three guard collars joined by raised struts, so a
-// face-down drop lands on the lattice, not the buttons. ONE piece - slip it
-// over all three necks before the buttons go in; the three retaining nuts
-// pinch its collars down. In the staggered layout the struts form a triangle
-// (reads as an X across the panel); in a straight row they form a bar.
-module face_guard() {
-    pts = [for (i = [-1, 0, 1]) btn(i)];
-    ht  = guard_flange_t + guard_lip_h;
-    difference() {
-        union() {
-            // struts joining every pair of collars
-            for (ab = [[0, 1], [0, 2], [1, 2]])
-                linear_extrude(height = ht)
-                    hull() {
-                        translate([pts[ab[0]][0], pts[ab[0]][1]]) circle(d = face_guard_bar);
-                        translate([pts[ab[1]][0], pts[ab[1]][1]]) circle(d = face_guard_bar);
-                    }
-            // collar stock around each button (becomes a ring once the bores
-            // are cut below)
-            for (p = pts)
-                translate([p[0], p[1], 0])
-                    cylinder(h = ht, d = guard_od);
-        }
-        // button bores - also trim the strut ends inside the bores so nothing
-        // fouls the bezel wedge
-        for (p = pts)
-            translate([p[0], p[1], -1])
-                cylinder(h = ht + 2, d = guard_id);
-    }
-}
-
 // ----------------------------- output --------------------------------------
 module assembly() { body(); translate([0, 0, -plate_t]) plate(); }
 
@@ -352,7 +317,6 @@ if (show == "body_print")                   // body flipped: button panel on the
     translate([0, D, Hb]) rotate([180, 0, 0]) body();
 if (show == "adapter") adapter_ring();
 if (show == "guard") guard_ring();
-if (show == "face_guard") face_guard();
 if (show == "section") cutaway();
 if (show == "slice") projection(cut = true) translate([0, 0, -slice_z]) body();
 

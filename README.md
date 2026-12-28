@@ -115,11 +115,7 @@ Files in `enclosure/stl/`:
   button's own retaining nut pinches the ring against the panel — no glue.
   Tune `guard_id` to the bezel taper if the seat isn't snug; raise
   `guard_lip_h` for more face protection.
-- `face_guard.stl` / `prusa-mini/face_guard_mini.stl` — optional whole-panel
-  lattice: the three collars joined by raised struts (reads as an X across the
-  panel). ONE piece, slipped over all three necks before the buttons go in;
-  the three retaining nuts pinch it down. A face-down drop lands on the
-  lattice, not the buttons. `face_guard_bar` sets the strut width.
+
 
 Suggested settings: 0.2 mm layers, **4 perimeters, 25 % gyroid infill, PETG**
 (PLA works but is more brittle; PLA+ is a good middle ground),
