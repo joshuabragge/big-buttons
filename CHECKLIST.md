@@ -11,17 +11,18 @@ print or the firmware needs a tweak before you spend an evening on it.
       re-export with `-D button_hole=<neck OD + 1>`.
 - [ ] **Retaining nut outer diameter** — it must sit flat on the underside of
       the 4 mm panel and overlap the hole on all sides.
-- [ ] **Thread length below the panel** — must span the 4 mm panel plus enough
-      thread for the nut to bite (≥ ~6 mm past the nut is comfortable).
+- [ ] **Thread length below the panel** — must span the 4 mm panel **(+3 mm
+      more if you use the optional cups)** plus enough thread for the nut to
+      bite (≥ ~6 mm past the nut is comfortable).
 - [ ] **Depth below the panel** (bezel face to the bottom of the
       microswitch). Case gives **46 mm** of clear room. Deeper → raise `Hf`/`Hb`
       and re-export.
 - [ ] **Bezel diameter** — should measure ~60 mm; it must overlap the printed
       hole all the way round (no visible gap when the button is pushed in).
-- [ ] **Bezel taper** (only if using the optional guard rings) — caliper the
-      bezel near its base (~60.5 measured) and near the face. The guard's bore
-      (`guard_id = 58`) must sit between those two numbers so the bezel wedges
-      and seats; adjust and re-render `part='guard'` if not.
+- [ ] **Bezel taper** (only if using the optional cups) — caliper the bezel
+      near its base (~60.5 measured) and near the face. The cup's cowl bore
+      (`encl_cowl_bore = 62`) must clear the base and the cowl wall must rise
+      past the face; adjust and re-render `part='enclosure'` if not.
 - [ ] **Battery size** — up to ~50 × 35 × 9 mm fits in the floor bay.
 - [ ] Confirm the battery is marked **3.7 V, 500–1000 mAh, with protection**.
 - [ ] XIAO: check it has a **USB-C socket** and the tiny **reset button** beside it.
@@ -37,9 +38,16 @@ print or the firmware needs a tweak before you spend an evening on it.
       `enclosure/stl/button_adapter_ring.stl` (PETG, flat, no supports) and
       glue one into each hole — it converts 56 down to 25 for the neck-mount
       buttons.
-- [ ] Optional protection: print 3× `enclosure/stl/button_guard_ring.stl`
-      (PETG, flat, no supports). Slip one over each neck **before** the button
-      goes in; the retaining nut pinches it against the panel. No glue.
+- [ ] Optional protection: print 3× `enclosure/stl/button_enclosure.stl`
+      (PETG, flat, no supports). Slide a cup over each bolt **first** — plate
+      down on the panel, cowl up — then insert the button through the cowl and
+      tighten the nut from underneath. The button base seats on the cup's
+      plate (button rides ~3 mm higher); the nut clamps the whole stack in
+      compression. No glue. The cup's cowl wraps past the hole edge and
+      rises ~17 mm around the bezel — a face-down drop lands on the cup wall.
+      The cup's `encl_opening` must stay **inside** the button base (so the
+      base seats on the plate) yet clear the bolt — caliper the base flat
+      under the bezel and tune `encl_opening` if needed.
 - [ ] Test-fit: push one button through its hole. It should click in and not
       spin freely once the ring/nut is on.
 

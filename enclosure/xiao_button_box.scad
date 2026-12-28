@@ -55,22 +55,26 @@ shelf_z      = 5.0;   // top surface of the shelf (board sits here)
 adapter_od = 55.8;   // outer diameter: press-fits into the old Ø56 cut-out
 adapter_t  = 4;      // matches the 4 mm panel thickness
 
-/* [Button guard - pinch-mounted protector collar, print 3] */
-// Sits ON TOP of the panel and is pinched in the button's own clamp stack
-// (retaining nut -> panel -> ring flange -> bezel), so no glue, no screws.
-// Slip each ring over the neck BEFORE inserting the button.
-guard_id       = 58;   // bore the tapered bezel wedges into: must be between
-                       // the bezel's face-edge diameter and its base (measured
-                       // 60.5 at the base - caliper the taper and tune)
-guard_od       = 66;   // OD: clears neighbours (closest centres ~68 mm, mini layout)
-guard_flange_t = 2.5;  // flange pinched between panel and bezel
-guard_lip_h    = 8;    // protective lip standing proud around the button
+/* [Button enclosure - nut-clamped protective cup, print 3] */
+// Slides over the bolt FIRST, plate down on the panel, cowl up. The button
+// then goes through the cowl and its base bears on the cup's plate (the cup
+// lifts the button ~3 mm off the panel - check the thread still reaches the
+// nut). Tightening the nut underneath clamps the whole stack in compression:
+//   nut -> panel -> cup plate -> button base (bezel on top).
+// The cowl wraps out past the hole edge and rises around the bezel, so a
+// face-down drop lands on the cup wall and loads the clamp axially.
+encl_plate_t   = 3;    // plate under the button base
+encl_opening   = 28;   // plate opening: clears the ~24 mm bolt, stays inside
+                       // the button base so the base seats on the plate
+encl_od        = 66;   // outside diameter (closest centres 68 mm, mini layout)
+encl_cowl_bore = 62;   // cowl bore around the bezel (bezel ~60.5 at the base)
+encl_cowl_h    = 17;   // cowl height above the plate (bezel face sits ~15 up)
 
 /* [Look] */
 icons        = true;  // engrave  >>  <<  >|  icons on the panel in front of each button
 
 /* [What to output] */
-part         = "both"; // "body" | "plate" | "bumper" | "both" | "body_print" | "section" | "slice"
+part         = "both"; // "body" | "plate" | "bumper" | "both" | "body_print" | "adapter" | "enclosure" | "section" | "slice"
 cut_x        = 180;    // x of the cut plane for part="section"
 slice_z      = 53.5;   // z of the horizontal slice for part="slice" (uses body only)
 
@@ -281,20 +285,26 @@ module adapter_ring() {
     }
 }
 
-// ----------------------------- button guard ---------------------------------
-// Protective collar around each button: the flange is captured by the
-// button's own retaining nut (nut -> panel -> flange -> tapered bezel), and
-// the lip stands proud to take scrapes and face-down drops. The bezel wedges
-// into the bore, which self-centres it. No glue needed.
-module guard_ring() {
+// ----------------------------- button enclosure -----------------------------
+// Protective cup around each button, clamped by the button's own plastic nut.
+// Install order: drop the cup over the bolt hole FIRST (plate down on the
+// panel, cowl up), then insert the button through the cowl so its neck passes
+// the plate opening and the panel hole, then run the nut on from underneath
+// and tighten. The stack nut -> panel -> cup plate -> bezel taper clamps the
+// cup down with the button; a face-down drop lands on the cowl rim (which
+// stands above the bezel face) and loads the plate flat against the panel in
+// compression - no cantilevers, no glue.
+module button_enclosure() {
     difference() {
         union() {
-            cylinder(h = guard_flange_t, d = guard_od);                    // flange
-            translate([0, 0, guard_flange_t])
-                cylinder(h = guard_lip_h, d = guard_od);                   // lip
+            cylinder(h = encl_plate_t, d = encl_od);                       // plate on the panel
+            translate([0, 0, encl_plate_t])
+                cylinder(h = encl_cowl_h, d = encl_od);                    // cowl around the bezel
         }
         translate([0, 0, -1])
-            cylinder(h = guard_flange_t + guard_lip_h + 2, d = guard_id);  // bore
+            cylinder(h = encl_plate_t + 2, d = encl_opening);              // neck passage in the plate
+        translate([0, 0, encl_plate_t - 0.01])
+            cylinder(h = encl_cowl_h + 2, d = encl_cowl_bore);             // bezel cavity in the cowl
     }
 }
 
@@ -316,7 +326,7 @@ if (show == "both")  assembly();
 if (show == "body_print")                   // body flipped: button panel on the bed
     translate([0, D, Hb]) rotate([180, 0, 0]) body();
 if (show == "adapter") adapter_ring();
-if (show == "guard") guard_ring();
+if (show == "enclosure") button_enclosure();
 if (show == "section") cutaway();
 if (show == "slice") projection(cut = true) translate([0, 0, -slice_z]) body();
 
