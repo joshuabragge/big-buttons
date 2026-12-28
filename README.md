@@ -110,11 +110,13 @@ Files in `enclosure/stl/`:
 - `button_adapter_ring.stl` — 3 needed if you use a body printed with the old
   Ø56 holes: each ring presses/glues into a big hole and reduces it to the
   Ø25 neck hole (regenerate with `part='adapter'` if you changed `button_hole`).
-- `button_guard_ring.stl` — optional protective collar around each button
-  (print 3, PETG, flat). Slip it over the neck before the button goes in; the
-  button's own retaining nut pinches the ring against the panel — no glue.
-  Tune `guard_id` to the bezel taper if the seat isn't snug; raise
-  `guard_lip_h` for more face protection.
+- `button_enclosure.stl` — optional protective cup around each button
+  (print 3, PETG, flat). Drop it over the bolt hole before the button goes
+  in: plate down on the panel, cowl up, then insert the button through the
+  cowl and tighten the nut from underneath. The plastic nut (OD must exceed
+  the cup's opening) bridges panel and cup plate, so one clamp holds the
+  button AND the cup. `encl_cowl_h` sets how far the wall rises above the
+  bezel; `encl_cowl_bore` clears the bezel taper.
 
 
 Suggested settings: 0.2 mm layers, **4 perimeters, 25 % gyroid infill, PETG**
