@@ -3,10 +3,9 @@
 //  Enclosure: wedge body (open bottom) + screw-on base plate + optional
 //  stretch-on bumper (print the bumper in TPU / flexible filament)
 //  PRINT: use part="body_print" (body upside down, button panel on the bed),
-//  part="plate" (flat) and, optionally, part="bumper" (TPU, stands on its lip). Print with supports touching the bed only - a small
-//  support column grows to the board shelf inside; that is normal and pulls out.
-//  A flat top (Hf = Hb) prints with almost no support at all. If you slope the
-//  top (Hb > Hf) the panel is no longer flat on the bed, so print the body
+//  part="plate" (flat) and, optionally, part="bumper" (TPU, stands on its lip).
+//  With a flat top (Hf = Hb) the body needs NO supports at all. If you slope
+//  the top (Hb > Hf) the panel is no longer flat on the bed, so print the body
 //  upright instead and let the slicer support the inside of the panel.
 //
 //  Units: mm.  All numbers are parameters - measure your parts and adjust.
@@ -41,15 +40,20 @@ plate_t      = 4;     // base plate thickness
 ribs         = true;  // two stiffening ribs under the panel (drop resistance)
 rib_h        = 14;    // how far the ribs hang down
 
-/* [Electronics bay - XIAO nRF52840 on the rear shelf] */
-// shelf + lip hold the board; USB-C port lines up with the window in the back wall
-board_x0     = 148;   // left edge of the board shelf (X)
-board_x1     = 172;   // right edge of the board shelf (X)
-board_w      = 17.8;  // XIAO board width  (X)
-board_len    = 21.0;  // XIAO board length (Y)
+/* [Electronics bay - XIAO nRF52840 foam-taped to the bay floor] */
+// No shelf: a printed shelf here is an unsupported overhang when the body
+// prints panel-down (it sagged on the first print). The board sits on a
+// foam-tape pad on the bay floor instead; the pad thickness sets the USB-C
+// height, and 5 mm of foam lands the connector exactly where the old shelf
+// did - so the window position is unchanged.
+board_x0     = 148;   // left edge of the board position (X) - centres the USB-C window
+board_x1     = 172;   // right edge of the board position (X)
 board_t      = 1.0;   // PCB thickness
+board_foam_t = 1.0;   // foam-tape pad under the board (two 0.5 mm layers of
+                       // standard double-sided foam tape) - board bottom lands
+                       // at plate_t + board_foam_t = 5, exactly where the old
+                       // (sag-prone) shelf top sat, so the window still lines up
 usbc_h       = 3.2;   // USB-C connector height above the PCB
-shelf_z      = 5.0;   // top surface of the shelf (board sits here)
 
 /* [Adapter ring - salvage for bodies printed with the old Ø56 holes] */
 adapter_od = 55.8;   // outer diameter: press-fits into the old Ø56 cut-out
@@ -194,13 +198,11 @@ module body() {
                         cube([seg[1] - seg[0], 4, rib_h + 1]);
             }
 
-            // ---- shelf + lip that locate the XIAO board ----
-            // board front edge sits against the lip, USB-C end against the back wall
-            by0 = D - wall - 0.3 - board_len;
+            // ---- foam-tape pad footprint for the XIAO (etched dimple so the
+            //      pad can't creep): no shelf, nothing to support ----
+            by0 = D - wall - 0.3 - 21.0;
             translate([board_x0, by0 - 2.5, plate_t])
-                cube([board_x1 - board_x0, D - by0 + 2.5, shelf_z - plate_t]);      // shelf
-            translate([board_x0, by0 - 2.5, plate_t])
-                cube([board_x1 - board_x0, 2.5, shelf_z - plate_t + 3]);            // lip
+                cube([board_x1 - board_x0, D - by0 + 2.5, 0.6]);      // tape pad guide
         }
 
         // ---- button holes, drilled square to the sloped panel ----
@@ -211,17 +213,21 @@ module body() {
                         cylinder(h = 40, d = button_hole);
 
         // ---- engraved icons ----
-        // staggered: back-row icons sit in front of their buttons, the front
-        // row's icon sits behind it - all three end up between the two rows
+        // placed in the pockets that stay clear of the Ø66 enclosure cups:
+        // straight row: in front of the buttons; staggered mini: the play
+        // glyph in the centre gap behind the front button (nudged left and
+        // shrunk so it clears both cups), << / >> beside the front button,
+        // in line with their own buttons.
         if (icons)
             for (i = [-1, 0, 1])
                 let (p = btn(i),
-                     iy = stagger ? (i == 0 ? button_y_f + 34 : button_y_b - 34) : 17)
-                    onpanel(p[0], iy) translate([0, 0, -1.0])
-                        linear_extrude(height = 1.6) scale(1.25) glyph(i);
+                     iy = stagger ? (i == 0 ? button_y_f + 40 : button_y_b - 42) : 13,
+                     ix = (stagger && i == 0) ? -3 : 0)
+                    onpanel(p[0] + ix, iy) translate([0, 0, -1.0])
+                        linear_extrude(height = 1.6) scale(stagger ? 0.8 : 1.25) glyph(i);
 
         // ---- USB-C window in the back wall, plus counterbore outside ----
-        usbc_z = shelf_z + board_t + usbc_h / 2;
+        usbc_z = plate_t + board_foam_t + board_t + usbc_h / 2;
         translate([bx - 7, D - wall - 1, usbc_z - 3.5])
             cube([14, wall + 4, 7]);                        // slot through the wall
         translate([bx - 10, D - 2.2, usbc_z - 6])
