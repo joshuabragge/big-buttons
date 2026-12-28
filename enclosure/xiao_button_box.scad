@@ -44,8 +44,8 @@ rib_h        = 14;    // how far the ribs hang down
 // No shelf: a printed shelf here is an unsupported overhang when the body
 // prints panel-down (it sagged on the first print). The board sits on a
 // foam-tape pad on the bay floor instead; the pad thickness sets the USB-C
-// height, and 5 mm of foam lands the connector exactly where the old shelf
-// did - so the window position is unchanged.
+// height, and ~1 mm of foam puts the board bottom exactly where the old
+// shelf top sat - so the window position is unchanged.
 board_x0     = 148;   // left edge of the board position (X) - centres the USB-C window
 board_x1     = 172;   // right edge of the board position (X)
 board_t      = 1.0;   // PCB thickness
