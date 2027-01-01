@@ -406,6 +406,32 @@ drag-and-drop drive — see §4. Nothing else to buy, and the FTDI stays in the
 drawer (it isn't a keyboard gadget; it can't make the Mini into a Bluetooth
 device either).
 
+**What about the Apple TV's YouTube app?**
+Nothing to hook into. tvOS has no browser and no extensions, and the YouTube
+tvOS app has **no keyboard shortcuts for speed** — it does have 0.25×–2× speeds,
+but only in the player's settings menu (a dozen Siri Remote presses deep), and
+there is no hold-for-2× like the iOS app. A Bluetooth keyboard *does* pair with
+Apple TV, and arrow keys / Return / Space work in most apps (our media
+Play/Pause key works in YouTube), but the YouTube app has a long history of
+ignoring keyboards, and even where it listens there is no speed key.
+
+Routes that actually work, best first:
+
+1. **AirPlay / screen mirroring from the iPad** — iPad Safari + YouTube +
+   Accelerate, Control Centre ▸ Screen Mirroring ▸ Apple TV. The buttons keep
+   doing exactly what they do on the iPad; the TV is just a display. No firmware
+   change. (Try AirPlaying the video itself from Safari's player first — less
+   iPad screen on the TV — and fall back to full mirroring if speed changes
+   don't carry through.)
+2. **A laptop on HDMI**, YouTube in a browser — the existing `youtube` / `both`
+   modes work as-is.
+3. **Staying in the Apple TV app** means the in-app menu by hand. It could only
+   be automated if a quick test shows arrow keys + Return actually move the
+   YouTube app's player UI (pair any Bluetooth keyboard, open a video, press
+   Down / Return); if they do, a macro mode in the firmware could replay the
+   focus path — fragile, and it would be a new key mode. Unlike iPadOS, tvOS
+   Switch Control has no Recipes, so the recorded-gesture trick isn't available.
+
 **Can I use a different board?** Only if it has a Bluetooth **LE** radio that
 can act as an HID keyboard:
 
